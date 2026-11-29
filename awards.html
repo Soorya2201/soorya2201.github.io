@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Soorya Narayanan — Awards &amp; Certifications</title>
+  <meta name="description" content="Awards, competition placements, certifications and leadership roles of Soorya Narayanan." />
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/favicon-180.png" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <a href="index.html" class="logo-sun" aria-label="Home">
+      <img src="assets/sun-logo.png" alt="Sun logo" class="logo-sun-img" width="52" height="52" />
+    </a>
+    <nav class="main-nav">
+      <a href="index.html">ABOUT</a>
+      <a href="projects.html">PROJECTS</a>
+      <a href="cv.html">CV</a>
+      <button id="theme-toggle" aria-label="Toggle dark mode">☾</button>
+    </nav>
+  </header>
+
+  <main>
+    <h1 class="page-title">AWARDS &amp; CERTIFICATIONS</h1>
+    <p class="eyebrow">Competitions, courses, and the roles that came with them</p>
+
+    <div class="award-stats mono">
+      <div><span class="stat-num">6</span><span class="stat-label">PODIUM FINISHES</span></div>
+      <div><span class="stat-num">1</span><span class="stat-label">AI CLUB FOUNDED</span></div>
+    </div>
+
+    <div class="filter-bar" role="group" aria-label="Filter by topic">
+      <span class="filter-key mono">TOPIC</span>
+      <button class="chip active" data-filter-topic="all">All</button>
+      <button class="chip" data-filter-topic="uiux">UI/UX</button>
+      <button class="chip" data-filter-topic="leadership">Leadership</button>
+      <button class="chip" data-filter-topic="ml">ML Optimization</button>
+      <button class="chip" data-filter-topic="ai">AI &amp; LLMs</button>
+      <button class="chip" data-filter-topic="data">Data Analytics</button>
+      <button class="chip" data-filter-topic="research">Research</button>
+    </div>
+    <div class="filter-bar" role="group" aria-label="Filter by type">
+      <span class="filter-key mono">TYPE</span>
+      <button class="chip active" data-filter-type="all">All</button>
+      <button class="chip" data-filter-type="award">Awards</button>
+      <button class="chip" data-filter-type="role">Roles &amp; Projects</button>
+    </div>
+
+    <div class="section-label">ACHIEVEMENTS <span class="count-badge" id="award-count">9 SHOWN</span></div>
+
+    <div class="award-grid" id="award-grid">
+
+      <article class="award-card" data-topics="ml ai" data-type="award">
+        <button class="award-img" data-full="assets/awards/ai-infra-summit.jpg" aria-label="View AI Infra Summit Hackathon certificate">
+          <img class="fill-crop" style="object-position: center 64%;" src="assets/awards/ai-infra-summit.jpg" alt="AI Infra Summit Hackathon certificate, second best solution, lablab.ai" loading="lazy" />
+        </button>
+        <div class="award-body">
+          <div class="award-meta mono"><span class="award-badge silver">2ND PLACE</span><span>SEP 2026</span></div>
+          <h3>AI Infra Summit Hackathon</h3>
+          <div class="award-sub">lablab.ai – Second Best Solution</div>
+          <p>Awarded the <strong>second best solution</strong> at lablab.ai’s AI Infra Summit Hackathon (Sep 10–16, 2026), built on the AI/ML API and <strong>Qualcomm Snapdragon</strong>.</p>
+          <p>I ported InsightFace’s ArcFace (ResNet50) face-recognition model to the <strong>Snapdragon X Elite Hexagon NPU</strong>: pinned the ONNX graph to static shapes, quantized it to INT8 weights / INT16 activations, and compiled it into a QNN context binary through Qualcomm AI Hub.</p>
+          <p>The compiled model runs in <strong>1.71 ms (~585 FPS)</strong> with all <strong>188 of 188 layers on the NPU</strong> and no CPU fallback, shrinks from 166 MB to 42 MB, and keeps a 0.998 cosine match to the fp32 embeddings. It builds directly on the real-time face recognition pipeline I rebuilt at Mirador.</p>
+          <div class="tags">ML Optimization · AI &amp; LLMs · Edge Inference</div>
+          <a class="award-link mono" href="https://github.com/Soorya2201/qualcomm-insightface-npu" target="_blank" rel="noopener">GitHub →</a>
+        </div>
+      </article>
+
+      <article class="award-card" data-topics="ai" data-type="cert">
+        <button class="award-img" data-full="assets/awards/anthropic-api.png" aria-label="View Anthropic API certificate">
+          <img src="assets/awards/anthropic-api.png" alt="Anthropic API certificate" loading="lazy" />
+        </button>
+        <div class="award-body">
+          <div class="award-meta mono"><span class="award-badge">CERTIFICATE</span><span>MAR 2026</span></div>
+          <h3>Anthropic API</h3>
+          <div class="award-sub">Anthropic – March 2026</div>
+          <p>Built <strong>Retrieval-Augmented Generation (RAG)</strong> systems with text chunking, embeddings, BM25 search, and contextual retrieval.</p>
+          <p><strong>Developed Model Context Protocol</strong> (MCP) servers and clients for standardized tool and resource integration.</p>
+          <p><strong>Architected agent-based systems</strong> with parallelization, chaining, and routing workflows.</p>
+          <p>Applied prompt engineering techniques, including XML tag structuring, example-based learning, and clear directive formulation.</p>
+          <p>Configured system prompts and controlled model behavior using temperature, response streaming, and structured output formats. Implemented prompt caching strategies to optimize API usage and reduce latency.</p>
+          <div class="tags">AI &amp; LLMs</div>
+        </div>
+      </article>
+
+      <article class="award-card" data-topics="ai" data-type="cert" data-hidden>
+        <button class="award-img" data-full="assets/awards/ai-fluency.png" aria-label="View AI Fluency certificate">
+          <img src="assets/awards/ai-fluency.png" alt="AI Fluency Framework &amp; Foundations certificate" loading="lazy" />
+        </button>
+        <div class="award-body">
+          <div class="award-meta mono"><span class="award-badge">CERTIFICATE</span><span>MAR 2026</span></div>
+          <h3>AI Fluency Framework &amp; Foundations</h3>
+          <div class="award-sub">Anthropic – March 2026</div>
+          <p>The AI Fluency Framework focuses on four interconnected competencies:</p>
+          <ul class="award-list"><li><strong>Delegation</strong></li><li><strong>Description</strong></li><li><strong>Discernment</strong></li><li><strong>Diligence</strong></li></ul>
+          <p>Course based on research exploring how <strong>AI tools like Claude are transforming creative and business processes.</strong></p>
+          <p>This course is the result of a partnership between Anthropic and professors Rick Dakan from <strong>Ringling College of Art and Design</strong> and Joseph Feller from <strong>University College, Cork.</strong></p>
+          <div class="tags">AI &amp; LLMs</div>
+        </div>
+      </article>
+
+      <article class="award-card" data-topics="data" data-type="award">
+        <button class="award-img" data-full="assets/awards/data-whiz.jpg" aria-label="View Data Whiz certificate">
+          <img src="assets/awards/data-whiz.jpg" alt="Data Whiz first position certificate" loading="lazy" />
+        </button>
+        <div class="award-body">
+          <div class="award-meta mono"><span class="award-badge gold">1ST PLACE</span><span>OCT 2023</span></div>
+          <h3>Data Whiz</h3>
+          <div class="award-sub">1st Position</div>
+          <p>Data Whiz is a competition conducted by the SSN group of institutions, where 200 teams were asked to analyze a given dataset by building a dashboard and narrating its key metrics.</p>
+          <div class="tags">Data Analytics</div>
+        </div>
+      </article>
+
+      <article class="award-card" data-topics="leadership ai" data-type="role">
+        <button class="award-img" data-full="assets/awards/ai-club-epoch.jpg" aria-label="View AI Club Epoch certificate">
+          <img src="assets/awards/ai-club-epoch.jpg" alt="AI Club Epoch president appreciation certificate" loading="lazy" />
+        </button>
+        <div class="award-body">
+          <div class="award-meta mono"><span class="award-badge">FOUNDER</span><span>2023–24</span></div>
+          <h3>AI Club Epoch</h3>
+          <div class="award-sub">President</div>
+          <p>An honorary certificate awarded for being the founder and first president of AI Club Epoch in the college.</p>
+          <div class="tags">Leadership · AI &amp; LLMs</div>
+        </div>
+      </article>
+
+      <article class="award-card" data-topics="ai" data-type="award">
+        <button class="award-img" data-full="assets/awards/ai-force.jpg" aria-label="View AI Force certificate">
+          <img src="assets/awards/ai-force.jpg" alt="AI Force second position certificate" loading="lazy" />
+        </button>
+        <div class="award-body">
+          <div class="award-meta mono"><span class="award-badge silver">2ND PLACE</span><span>LIBA</span></div>
+          <h3>AI Force</h3>
+          <div class="award-sub">2nd Position</div>
+          <p>AI Force is a competition conducted by the Loyola Institute of Business Administration (LIBA), focused on building a Generative AI model using available Python libraries and generating an image from the model.</p>
+          <div class="tags">AI &amp; LLMs</div>
+        </div>
+      </article>
+
+      <article class="award-card" data-topics="data" data-type="cert">
+        <button class="award-img" data-full="assets/awards/forage-bcg.jpg" aria-label="View Forage BCG certificate">
+          <img src="assets/awards/forage-bcg.jpg" alt="Forage BCG data science certificate" loading="lazy" />
+        </button>
+        <div class="award-body">
+          <div class="award-meta mono"><span class="award-badge">CERTIFICATE</span><span>OCT 2024</span></div>
+          <h3>Forage – BCG</h3>
+          <div class="award-sub">Data Science Course</div>
+          <p>Completed a customer churn analysis simulation using Pandas, demonstrating data analytics, prioritizing essential client data and outlining a strategic investigation approach.</p>
+          <p>Conducted efficient data analysis using Python, including Pandas and NumPy. Employed data visualization techniques for insightful trend interpretation.</p>
+          <div class="tags">Data Analytics</div>
+        </div>
+      </article>
+
+      <article class="award-card" data-topics="data" data-type="cert" data-hidden>
+        <button class="award-img" data-full="assets/awards/forage-accenture.jpg" aria-label="View Forage Accenture certificate">
+          <img src="assets/awards/forage-accenture.jpg" alt="Forage Accenture data analytics certificate" loading="lazy" />
+        </button>
+        <div class="award-body">
+          <div class="award-meta mono"><span class="award-badge">CERTIFICATE</span><span>OCT 2024</span></div>
+          <h3>Forage – Accenture</h3>
+          <div class="award-sub">Data Analytics &amp; Visualization</div>
+          <p>Cleaned, modelled and analyzed 7 datasets to uncover insights into content trends to inform strategic decisions. Prepared a presentation to communicate key insights for the client and internal stakeholders.</p>
+          <div class="tags">Data Analytics</div>
+        </div>
+      </article>
+
+      <article class="award-card" data-topics="research" data-type="role">
+        <button class="award-img" data-full="assets/awards/nccis-23.jpg" aria-label="View NCCIS'23 certificate">
+          <img src="assets/awards/nccis-23.jpg" alt="NCCIS'23 national conference certificate" loading="lazy" />
+        </button>
+        <div class="award-body">
+          <div class="award-meta mono"><span class="award-badge">PAPER</span><span>MAR 2023</span></div>
+          <h3>NCCIS’23</h3>
+          <div class="award-sub">National Level Conference</div>
+          <p>The National Conference on Computing and Information Systems (NCCIS’23) is where I presented my work titled “Enhancing Virtual Reality using KNN &amp; LOF.”</p>
+          <div class="tags">Research</div>
+        </div>
+      </article>
+
+      <article class="award-card" data-topics="build leadership" data-type="role" data-hidden>
+        <button class="award-img" data-full="assets/awards/seminar-hall.jpg" aria-label="View Seminar Hall Scheduling certificate">
+          <img src="assets/awards/seminar-hall.jpg" alt="Seminar Hall Scheduling campus project certificate" loading="lazy" />
+        </button>
+        <div class="award-body">
+          <div class="award-meta mono"><span class="award-badge">CAMPUS PROJECT</span><span>NOV 2023 – MAY 2024</span></div>
+          <h3>Seminar Hall Scheduling</h3>
+          <div class="award-sub">Campus Project</div>
+          <p>Led a team of four to successfully complete a college project aimed at streamlining the process of utilizing seminar halls. A significant achievement of this project is that the institution continues to use this software to this day.</p>
+          <div class="tags">Campus Builds · Leadership</div>
+        </div>
+      </article>
+
+      <article class="award-card" data-topics="build" data-type="role" data-hidden>
+        <button class="award-img" data-full="assets/awards/timetable.jpg" aria-label="View Time Table Scheduling certificate">
+          <img src="assets/awards/timetable.jpg" alt="Time Table Scheduling campus project certificate" loading="lazy" />
+        </button>
+        <div class="award-body">
+          <div class="award-meta mono"><span class="award-badge">CAMPUS PROJECT</span><span>2024</span></div>
+          <h3>Time Table Scheduling</h3>
+          <div class="award-sub">Campus Project</div>
+          <p>This project was set as a challenge to automate the process the management uses to assign classes to faculty. An idea was proposed and implemented on campus.</p>
+          <div class="tags">Campus Builds</div>
+        </div>
+      </article>
+
+      <article class="award-card" data-topics="startup leadership" data-type="award" data-hidden>
+        <button class="award-img" data-full="assets/awards/nec-24.jpg" aria-label="View National Entrepreneurship Conclave certificate">
+          <img src="assets/awards/nec-24.jpg" alt="National Entrepreneurship Conclave 2024 certificate" loading="lazy" />
+        </button>
+        <div class="award-body">
+          <div class="award-meta mono"><span class="award-badge gold">TOP 30 / 216</span><span>JAN 2024</span></div>
+          <h3>National Entrepreneurship Conclave’24</h3>
+          <div class="award-sub">One Among Top 30 Position</div>
+          <p>The National Entrepreneurship Conclave (NEC) is the annual competition organized by LEAD College of Management and its Incubation Cell. We pitched a software-based startup idea and placed among the top 50 entrepreneurship ideas. Out of 216 teams, our team ultimately secured a position in the top 30, and was awarded a business school scholarship worth about $2,300 at LEAD College of Management.</p>
+          <div class="tags">Entrepreneurship · Leadership</div>
+        </div>
+      </article>
+
+      <article class="award-card" data-topics="startup leadership" data-type="cert" data-hidden>
+        <button class="award-img" data-full="assets/awards/yep-23.jpg" aria-label="View Young Entrepreneurship Program certificate">
+          <img src="assets/awards/yep-23.jpg" alt="Young Entrepreneurship Program IIM Bangalore certificate" loading="lazy" />
+        </button>
+        <div class="award-body">
+          <div class="award-meta mono"><span class="award-badge">BOOT CAMP</span><span>2023</span></div>
+          <h3>Young Entrepreneurship Program’23</h3>
+          <div class="award-sub">Entrepreneur’s Boot Camp from IIM-B</div>
+          <p>The Young Entrepreneurship Program (YEP), conducted by IIM Bangalore, is a startup-focused boot camp series aimed at nurturing entrepreneurial skills. It provides hands-on training to help participants make strategic decisions as entrepreneurs.</p>
+          <div class="tags">Entrepreneurship · Leadership</div>
+        </div>
+      </article>
+
+      <article class="award-card" data-topics="leadership" data-type="cert" data-hidden>
+        <button class="award-img" data-full="assets/awards/coursera-yale.jpg" aria-label="View Coursera Yale certificate">
+          <img src="assets/awards/coursera-yale.jpg" alt="Coursera Yale Negotiation certificate" loading="lazy" />
+        </button>
+        <div class="award-body">
+          <div class="award-meta mono"><span class="award-badge">CERTIFICATE</span><span>YALE</span></div>
+          <h3>Coursera – Yale</h3>
+          <div class="award-sub">Negotiation</div>
+          <p>This course taught me to look beneath the surface of apparent conflicts to uncover the underlying interests of the other parties. The case studies covered a range of topics, including preparing for a negotiation, making ultimatums, avoiding regret, expanding the pie, and dealing with someone who has a very different perspective on the world.</p>
+          <p>It prepared me to make principled arguments that project benefits in any conversation.</p>
+          <div class="tags">Leadership</div>
+        </div>
+      </article>
+
+      <article class="award-card" data-topics="startup" data-type="award" data-hidden>
+        <button class="award-img" data-full="assets/awards/ideaxport.jpg" aria-label="View IDEAXPORT certificate">
+          <img src="assets/awards/ideaxport.jpg" alt="IDEAXPORT first position certificate" loading="lazy" />
+        </button>
+        <div class="award-body">
+          <div class="award-meta mono"><span class="award-badge gold">1ST PLACE</span><span>JUL 2024</span></div>
+          <h3>IDEAXPORT</h3>
+          <div class="award-sub">1st Position</div>
+          <p>This event is conducted by the SSN Group of Institutions. Participants are given a technology-based startup background and are expected to come up with innovative ways to add a competitive edge to it, and to validate the proof of the competitive advantage they propose.</p>
+          <div class="tags">Entrepreneurship</div>
+        </div>
+      </article>
+
+      <article class="award-card" data-topics="uiux" data-type="award">
+        <button class="award-img" data-full="assets/awards/celestial-canvas.jpg" aria-label="View Celestial Canvas certificate">
+          <img src="assets/awards/celestial-canvas.jpg" alt="Celestial Canvas second position certificate" loading="lazy" />
+        </button>
+        <div class="award-body">
+          <div class="award-meta mono"><span class="award-badge silver">2ND PLACE</span><span>SEP 2023</span></div>
+          <h3>Celestial Canvas</h3>
+          <div class="award-sub">2nd Position</div>
+          <p>Celestial Canvas is a competition conducted by Loyola-ICAM College of Engineering &amp; Technology (LICET), focused on designing the best user interface for a given problem statement.</p>
+          <div class="tags">UI/UX</div>
+        </div>
+      </article>
+
+      <article class="award-card" data-topics="uiux" data-type="award">
+        <button class="award-img" data-full="assets/awards/uni.jpg" aria-label="View U'N'I certificate">
+          <img src="assets/awards/uni.jpg" alt="U'N'I second position certificate" loading="lazy" />
+        </button>
+        <div class="award-body">
+          <div class="award-meta mono"><span class="award-badge silver">2ND PLACE</span><span>OCT 2023</span></div>
+          <h3>U’N’I</h3>
+          <div class="award-sub">2nd Position</div>
+          <p>Secured 2nd place in a competition organized by SSN Institutions, where the challenge was to design an attractive user interface that prioritizes user experience and enables seamless navigation for new users.</p>
+          <div class="tags">UI/UX</div>
+        </div>
+      </article>
+
+    </div>
+
+    <p class="empty-note mono" id="empty-note" hidden>Nothing matches that combination — try another filter.</p>
+
+    <div class="section-label">GALLERY</div>
+    <div class="gallery" id="gallery" aria-roledescription="carousel">
+      <div class="gallery-track">
+        <img src="assets/awards/ai-infra-summit.jpg" alt="AI Infra Summit Hackathon certificate" loading="lazy" />
+        <img src="assets/awards/ai-club-epoch.jpg" alt="AI Club Epoch president certificate" loading="lazy" />
+        <img src="assets/awards/data-whiz.jpg" alt="Data Whiz certificate" loading="lazy" />
+        <img src="assets/awards/timetable.jpg" alt="Time Table Scheduling certificate" loading="lazy" data-hidden />
+        <img src="assets/awards/ideaxport.jpg" alt="IDEAXPORT certificate" loading="lazy" data-hidden />
+        <img src="assets/awards/house-of-high-table.jpg" alt="House of High Table winner certificate, FLAIR 2K22, LICET" loading="lazy" />
+        <img src="assets/awards/nec-24.jpg" alt="National Entrepreneurship Conclave certificate" loading="lazy" data-hidden />
+        <img src="assets/awards/ai-force.jpg" alt="AI Force certificate" loading="lazy" />
+        <img src="assets/awards/yep-23.jpg" alt="Young Entrepreneurship Program certificate" loading="lazy" data-hidden />
+        <img src="assets/awards/celestial-canvas.jpg" alt="Celestial Canvas certificate" loading="lazy" />
+        <img src="assets/awards/uni.jpg" alt="U'N'I certificate" loading="lazy" />
+        <img src="assets/awards/seminar-hall.jpg" alt="Seminar Hall Scheduling certificate" loading="lazy" data-hidden />
+      </div>
+      <div class="gallery-controls mono">
+        <button id="gal-prev" aria-label="Previous image">←</button>
+        <span id="gal-count">1 / 7</span>
+        <button id="gal-next" aria-label="Next image">→</button>
+      </div>
+    </div>
+  </main>
+
+  <div class="lightbox" id="lightbox" hidden>
+    <button class="lightbox-close" id="lightbox-close" aria-label="Close">×</button>
+    <img id="lightbox-img" alt="" />
+  </div>
+
+  <footer class="site-footer"><span class="footer-quote">"AI is powerful—but weird."</span> © 2026 Soorya Narayanan</footer>
+
+  <script src="js/theme.js"></script>
+  <script src="js/awards.js"></script>
+</body>
+</html>
