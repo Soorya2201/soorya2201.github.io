@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Soorya Narayanan — Blog</title>
+  <meta name="description" content="Articles and insights by Soorya Narayanan on research, experience and ideas in machine learning systems." />
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/favicon-180.png" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/blog.css" />
+</head>
+<body class="blog">
+  <header class="site-header">
+    <a href="index.html" class="logo-sun" aria-label="Home">
+      <img src="assets/sun-logo.png" alt="Sun logo" class="logo-sun-img" width="52" height="52" />
+    </a>
+    <nav class="main-nav">
+      <a href="index.html">ABOUT</a>
+      <a href="projects.html">PROJECTS</a>
+      <a href="cv.html">CV</a>
+      <button id="theme-toggle" aria-label="Toggle dark mode">☾</button>
+    </nav>
+  </header>
+
+  <main>
+    <header class="masthead">
+      <div class="dateline"><span>Los Angeles</span><span>Research · Experience · Thoughts</span><span>By Soorya Narayanan</span></div>
+      <h1>Articles and insights</h1>
+      <p class="tagline">Notes from the systems side of machine learning.</p>
+    </header>
+
+    <p class="placeholder-flag">Placeholder posts. Real articles coming soon.</p>
+
+    <section class="lead-story" id="lead-story" aria-label="Featured"></section>
+
+    <div class="cat-filter">
+      <span class="label">Filter by category</span>
+      <div class="pills" role="group" aria-label="Filter by category">
+        <button class="pill active" data-filter="all" aria-pressed="true">All</button>
+        <button class="pill" data-filter="research" aria-pressed="false">Research</button>
+        <button class="pill" data-filter="experience" aria-pressed="false">Experience</button>
+        <button class="pill" data-filter="thoughts" aria-pressed="false">Thoughts</button>
+      </div>
+    </div>
+
+    <div class="post-grid" id="post-grid"></div>
+    <p class="post-empty" id="post-empty" hidden>Nothing in this category yet.</p>
+  </main>
+
+  <footer class="site-footer"><span class="footer-quote">"AI is powerful—but weird."</span> © 2026 Soorya Narayanan</footer>
+
+  <script src="js/theme.js"></script>
+  <script src="js/posts.js"></script>
+  <script src="js/blog.js"></script>
+</body>
+</html>
