@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reading fewer bytes: what I learned writing 4-bit GPU kernels for LLM decoding — Soorya Narayanan</title>
+  <meta name="description" content="Why a 4-bit kernel should be 4× faster, why ours often wasn’t, and the one measurement bug that inflated every number by up to 1.65×." />
+  <meta name="robots" content="noindex" />
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="../assets/favicon-180.png" />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/blog.css" />
+</head>
+<body class="blog" data-root="../">
+  <header class="site-header">
+    <a href="../index.html" class="logo-sun" aria-label="Home">
+      <img src="../assets/sun-logo.png" alt="Sun logo" class="logo-sun-img" width="52" height="52" />
+    </a>
+    <nav class="main-nav">
+      <a href="../index.html">ABOUT</a>
+      <a href="../projects.html">PROJECTS</a>
+      <a href="../cv.html">CV</a>
+      <button id="theme-toggle" aria-label="Toggle dark mode">☾</button>
+    </nav>
+  </header>
+
+  <main>
+    <article class="post" data-slug="int4-kernels-llm-decoding">
+      <a class="back-link" href="../blog.html">← All articles</a>
+
+      <header class="post-header">
+        <div class="kicker">Research</div>
+        <h1>Reading fewer bytes: what I learned writing 4-bit GPU kernels for LLM decoding</h1>
+        <p class="dek">Why a 4-bit kernel should be 4× faster, why ours often wasn’t, and the one measurement bug that inflated every number by up to 1.65×.</p>
+        <div class="byline"><span>By <strong>Soorya Narayanan</strong></span><span>Dec 8, 2026</span><span>9 min read</span></div>
+      </header>
+
+      <div id="post-cover"></div>
+
+      <div class="post-body">
+<!-- AUDIT: team course project (EE 451) with Harsh Sharma and Surendira Balaji Natarajan. Numbers are from the int4-kernel-study README, CARC job 14591907. Check which parts you personally wrote and adjust "we"/"I". -->
+<p>When a large language model writes a reply, it produces one token at a time, and every token passes through every layer of the model. Each of those layers is mostly one matrix multiply: a handful of activations times a very large weight matrix. Llama-3-8B carries about 16 GB of 16-bit weights, and the GPU has to read all of them again for every single token.</p>
+<p>That makes decoding a strange workload. The arithmetic is tiny, so the GPU’s compute units sit mostly idle. The time is set almost entirely by how fast the GPU can pull weights out of memory. So the obvious way to go faster is to read fewer bytes. Store each weight in 4 bits instead of 16 and you read about 4× less data, so a good 4-bit kernel should be up to about 4× faster.</p>
+<p>This semester, for our Parallel and Distributed Computing course, my team and I tested that claim on an NVIDIA A100. We compared two production kernels (Marlin, which vLLM uses, and TorchAO) and our own kernels in Triton and CUDA against the standard 16-bit cuBLAS baseline, using the exact layer shapes of Llama-3-8B.</p>
+
+<h2>The setup</h2>
+<p>We measured 4 layers × 9 batch sizes × 3 quantization group sizes × 8 implementations: <strong>864 measurements</strong>, every one of them checked for correctness before it was timed. A kernel that gave a wrong answer got no speed number. The harness ran 25 warm-up runs and 100 timed runs per case and reported the median, and 263 automated tests ran at the start of every GPU job on USC’s CARC cluster.</p>
+
+<h2>What we found</h2>
+<p>For one token at a time, the hypothesis held. Marlin, TorchAO and our CUDA kernel were <strong>1.5–3.1× faster</strong> than cuBLAS. On the largest layer (the MLP up-projection), Marlin took 50 µs against cuBLAS’s 158 µs. Our CUDA kernel matched Marlin exactly on the attention output layer: 17.4 µs each.</p>
+<p>Then the batch grows, and the story flips. With more tokens per step, each weight gets reused across many rows of activations, arithmetic starts to matter, and the 4-bit advantage shrinks and eventually reverses. Marlin stayed ahead of cuBLAS up to 32–128 tokens. Our CUDA kernel stopped winning at 1–2 tokens, for two reasons: it re-read the activations for every output column (about 15 GB of repeated reads at 64 tokens, against 58 MB of weights), and it ran on ordinary CUDA cores instead of tensor cores.</p>
+
+<blockquote>Reading fewer bytes only helps if every part of the GPU is busy reading them.</blockquote>
+
+<h2>Occupancy matters as much as bytes</h2>
+<p>Our first Triton kernel was a surprise in the wrong direction. On the attention output layer it created only 64 blocks of work for the A100’s 108 streaming multiprocessors, so 44 of them sat idle no matter how few bytes we read. Splitting the reduction dimension across more blocks (split-K) took it from 87 µs to 31 µs, a 2.8× improvement from one change that had nothing to do with quantization.</p>
+
+<h2>The bug that inflated every number</h2>
+<p>To make sure weights really come from GPU memory and not from cache, you flush the L2 cache before each timed run. We first did that by <em>writing</em> a large buffer. That turned out to be wrong: the dirty cache lines were written back to memory inside the timed region, which inflated latencies by up to <strong>1.65×</strong>. Switching to a flush that <em>reads</em> a 256 MB buffer fixed it. If we hadn’t run an A/B experiment on our own harness, every comparison in the project would have been quietly off.</p>
+
+<h2>What I took away</h2>
+<p>Three things I now check before I trust any kernel number:</p>
+<ul>
+  <li><strong>Roofline first.</strong> Work out the bandwidth-bound best case before writing code, so you know what “good” looks like.</li>
+  <li><strong>Count the work items.</strong> If the grid can’t fill every SM, nothing else you do will matter.</li>
+  <li><strong>Test the ruler, not just the thing you’re measuring.</strong> The flush bug lived in the benchmark harness, not in any kernel.</li>
+</ul>
+<p>This is the kind of work I want to keep doing: making models cheaper to run by understanding exactly where the time goes. The full code, figures and methodology are on <a href="https://github.com/Soorya2201/int4-kernel-study" target="_blank" rel="noopener">GitHub</a>.</p>
+      </div>
+
+      <p class="post-end" aria-hidden="true">■</p>
+
+      <nav class="post-nav" id="post-nav" aria-label="More posts"></nav>
+    </article>
+
+    <section class="more-wrap" aria-label="More articles">
+      <h2 class="grid-head">More articles</h2>
+      <div class="post-grid" id="more-posts"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer"><span class="footer-quote">"AI is powerful—but weird."</span> © 2026 Soorya Narayanan</footer>
+
+  <script src="../js/theme.js"></script>
+  <script src="../js/posts.js"></script>
+  <script src="../js/blog.js"></script>
+</body>
+</html>

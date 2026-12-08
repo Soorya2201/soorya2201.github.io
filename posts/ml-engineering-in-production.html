@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>From 42% to 93%: lessons from shipping ML systems that real users depend on — Soorya Narayanan</title>
+  <meta name="description" content="A face-recognition pipeline, a lead-scoring model and a 13-agent LLM system. Different problems, same lessons." />
+  <meta name="robots" content="noindex" />
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="../assets/favicon-180.png" />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/blog.css" />
+</head>
+<body class="blog" data-root="../">
+  <header class="site-header">
+    <a href="../index.html" class="logo-sun" aria-label="Home">
+      <img src="../assets/sun-logo.png" alt="Sun logo" class="logo-sun-img" width="52" height="52" />
+    </a>
+    <nav class="main-nav">
+      <a href="../index.html">ABOUT</a>
+      <a href="../projects.html">PROJECTS</a>
+      <a href="../cv.html">CV</a>
+      <button id="theme-toggle" aria-label="Toggle dark mode">☾</button>
+    </nav>
+  </header>
+
+  <main>
+    <article class="post" data-slug="ml-engineering-in-production">
+      <a class="back-link" href="../blog.html">← All articles</a>
+
+      <header class="post-header">
+        <div class="kicker">Experience</div>
+        <h1>From 42% to 93%: lessons from shipping ML systems that real users depend on</h1>
+        <p class="dek">A face-recognition pipeline, a lead-scoring model and a 13-agent LLM system. Different problems, same lessons.</p>
+        <div class="byline"><span>By <strong>Soorya Narayanan</strong></span><span>Nov 25, 2026</span><span>8 min read</span></div>
+      </header>
+
+      <div id="post-cover"></div>
+
+      <div class="post-body">
+<!-- AUDIT: Mirador (42%→93%, FAISS ~850ms→~70ms, 14+ models, ~$520K), Vizza (LightGBM, 3 days→7 hours, +65% conversion) and Zage (vLLM→SGLang, TTFT -40%, ~3,900-call sessions) are from your CV. You asked earlier to avoid stressing face recognition on the homepage; decide how much of the Mirador detail you want here. -->
+<p>The first time a model I built went to production, I learned that a good accuracy number in a notebook and a system people rely on are two very different things. Here’s what three ML engineering jobs taught me about the gap between them.</p>
+
+<h2>Mirador: fixing the pipeline, not the model</h2>
+<p>At Mirador Technologies I owned a real-time recognition system running on live video streams. When I started, it was correct about <strong>42%</strong> of the time in real-world conditions. The instinct was to swap in a better model. That wasn’t the problem.</p>
+<p>The problems were everywhere around the model: how frames were preprocessed, how low-quality detections were filtered out, how embeddings were built and compared, and how messages moved between services. I re-architected each of those layers, including async messaging over RabbitMQ, and accuracy went to <strong>93%</strong>. Adding FAISS vector search cut lookup latency from about 850 ms to about 70 ms.</p>
+<p>Before choosing models I benchmarked more than 14 open-source detection and recognition models on latency, accuracy and cost, then fine-tuned the ones that fit the client’s needs. I also led the technical demos and architecture walkthroughs, which helped convert two prospects worth about $520K.</p>
+
+<blockquote>Most production ML problems aren’t model problems. They’re data and plumbing problems wearing a model costume.</blockquote>
+
+<h2>Vizza: a simple model, measured by the business</h2>
+<p>As a data science intern at Vizza Insurance Broking, I built a LightGBM model that scored incoming sales leads from raw CRM data and surfaced seven KPIs the sales team actually used. It wasn’t a fancy model. It didn’t need to be. Lead-to-conversion time went from about three days to about seven hours, and sales conversion rose 65%. I added automated retraining on new data, so it stayed useful after I left.</p>
+
+<h2>Zage: serving 13 agents at once</h2>
+<p>Today, as a Research Engineer Intern at USC’s Zage Energy Initiative, I build the serving layer for a 13-agent LLM negotiation system. The agents share long conversation histories and fork into different branches, so most of their prompts overlap. Moving from vLLM to SGLang let us share those common prefixes in one radix-tree KV cache instead of storing a copy per agent, which cut time-to-first-token by about <strong>40%</strong> and removed the per-agent memory overhead.</p>
+<p>The engineering that doesn’t show up in a benchmark matters just as much. A single session makes around 3,900 model calls, so every run checkpoints atomically and can resume after a crash, and the server runs fail-fast kernel checks so a bad GPU node fails in seconds rather than an hour into a run.</p>
+
+<h2>What carried over</h2>
+<ul>
+  <li><strong>Measure the whole system.</strong> End-to-end latency and real-world accuracy, not just the model’s score on a test set.</li>
+  <li><strong>Pick the simplest model that meets the bar,</strong> then spend the effort on data, monitoring and retraining.</li>
+  <li><strong>Plan for failure.</strong> Crash-resume, fail-fast checks and clear logs turn a lost night into a five-minute fix.</li>
+  <li><strong>Explain it well.</strong> A system that the client understands is a system the client buys.</li>
+</ul>
+      </div>
+
+      <p class="post-end" aria-hidden="true">■</p>
+
+      <nav class="post-nav" id="post-nav" aria-label="More posts"></nav>
+    </article>
+
+    <section class="more-wrap" aria-label="More articles">
+      <h2 class="grid-head">More articles</h2>
+      <div class="post-grid" id="more-posts"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer"><span class="footer-quote">"AI is powerful—but weird."</span> © 2026 Soorya Narayanan</footer>
+
+  <script src="../js/theme.js"></script>
+  <script src="../js/posts.js"></script>
+  <script src="../js/blog.js"></script>
+</body>
+</html>

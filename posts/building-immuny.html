@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Building Immuny: what co-founding a clinical AI app taught me about using LLMs less — Soorya Narayanan</title>
+  <meta name="description" content="We built an allergy tracker for families. The best decision we made was deciding where not to use the model." />
+  <meta name="robots" content="noindex" />
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="../assets/favicon-180.png" />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/blog.css" />
+</head>
+<body class="blog" data-root="../">
+  <header class="site-header">
+    <a href="../index.html" class="logo-sun" aria-label="Home">
+      <img src="../assets/sun-logo.png" alt="Sun logo" class="logo-sun-img" width="52" height="52" />
+    </a>
+    <nav class="main-nav">
+      <a href="../index.html">ABOUT</a>
+      <a href="../projects.html">PROJECTS</a>
+      <a href="../cv.html">CV</a>
+      <button id="theme-toggle" aria-label="Toggle dark mode">☾</button>
+    </nav>
+  </header>
+
+  <main>
+    <article class="post" data-slug="building-immuny">
+      <a class="back-link" href="../blog.html">← All articles</a>
+
+      <header class="post-header">
+        <div class="kicker">Experience</div>
+        <h1>Building Immuny: what co-founding a clinical AI app taught me about using LLMs less</h1>
+        <p class="dek">We built an allergy tracker for families. The best decision we made was deciding where not to use the model.</p>
+        <div class="byline"><span>By <strong>Soorya Narayanan</strong></span><span>Nov 30, 2026</span><span>7 min read</span></div>
+      </header>
+
+      <div id="post-cover"></div>
+
+      <div class="post-body">
+<!-- AUDIT: facts from the Immuny README (Amplify Gen 2, 12 GraphQL models, six Lambdas, Nova Micro, Textract, 280 tests). Your CV says routing between Nova Micro and MedGemma 7B (4-bit) with ONNX export; the README says MedGemma 1.5 4B is experimental and not called by the UI. Reconcile before publishing. Add the co-founder's name if you want to credit them. -->
+<p>Food allergies are a logging problem. A parent notices hives on their child’s arm after lunch, tries to remember what was in the lunch, and weeks later tries to explain it all to an allergist from memory. The information exists; it just never gets written down in a form a doctor can use.</p>
+<p>That’s why I co-founded <a href="https://main.d1ygg4qlozsbue.amplifyapp.com/" target="_blank" rel="noopener">Immuny</a>, an allergy tracker for households. You log meals, symptoms and medications by voice or photo, talk to an AI companion that remembers your history, and hand your allergist a clinician-ready visit summary. It’s live with a small group of early users.</p>
+
+<h2>The stack</h2>
+<p>Immuny is a serverless app on AWS: React and TypeScript on the front end; Amplify Gen 2 with Cognito for auth; a 12-model GraphQL data layer where every record is scoped to its owner; and six Lambda functions wiring in Amazon Bedrock (Nova Micro) for the chat, Textract for reading food labels, DynamoDB for storage and EventBridge for scheduled jobs.</p>
+
+<h2>Using the LLM once, not five times</h2>
+<p>Our first voice logger sent every turn of the conversation to the model. “My son has hives on his arm.” Then: “How severe, 1 to 5?” “A three.” “When did it start?” “This morning.” The model was great at the first sentence and unreliable on the short answers. Sometimes a severity of three came back as a different number; sometimes the time just disappeared.</p>
+<p>So we changed the design. The model is called <strong>once</strong>, to understand the opening sentence. Every follow-up answer is parsed with plain rules. Short, constrained answers are cheaper, faster and far more reliable to parse deterministically, and in a health app a silently dropped field is a real problem.</p>
+
+<blockquote>The best place for an LLM is the one spot where nothing simpler works.</blockquote>
+
+<h2>Honest by design</h2>
+<p>The allergist summary was the part I cared most about getting right. In a medical document, “the patient said no” and “nobody asked” are different facts. So clinical fields like epinephrine availability are nullable, not true/false, and anything unrecorded prints as “not recorded,” never as zero. Associations are labelled as associations, and foods a child ate without a reaction appear next to the ones that caused one, so a clinician can judge the pattern instead of trusting ours.</p>
+
+<h2>Shipping it</h2>
+<p>A few unglamorous lessons from running it in production:</p>
+<ul>
+  <li><strong>Read the defaults.</strong> Amplify’s schedule shorthand for “every N days” quietly ran daily. We switched to an explicit CDK rate rule for our 48-hour news refresh.</li>
+  <li><strong>Don’t let a nice-to-have break a deploy.</strong> The news pre-fetch on deploy is fire-and-forget, so a failed scrape can’t roll back the whole stack.</li>
+  <li><strong>Test the logic, not the pixels.</strong> 280 unit tests cover the voice interview engine, the clinical report analysis, allergen matching and medication schedules.</li>
+</ul>
+
+<h2>What co-founding changed for me</h2>
+<p>As an engineer it’s easy to judge a feature by how clever it is. Building for real families taught me to judge it by whether a tired parent at 9 p.m. can log a reaction in ten seconds and trust what the app does with it. Most of our best decisions made the AI do less and the product do more.</p>
+      </div>
+
+      <p class="post-end" aria-hidden="true">■</p>
+
+      <nav class="post-nav" id="post-nav" aria-label="More posts"></nav>
+    </article>
+
+    <section class="more-wrap" aria-label="More articles">
+      <h2 class="grid-head">More articles</h2>
+      <div class="post-grid" id="more-posts"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer"><span class="footer-quote">"AI is powerful—but weird."</span> © 2026 Soorya Narayanan</footer>
+
+  <script src="../js/theme.js"></script>
+  <script src="../js/posts.js"></script>
+  <script src="../js/blog.js"></script>
+</body>
+</html>

@@ -13,53 +13,45 @@
 */
 window.POSTS = [
   {
-    slug: 'placeholder-research-1',
-    title: 'Placeholder research headline that runs about this long',
-    dek: 'A one-sentence summary of the research post goes here, written to make someone want to read on.',
-    category: 'research',
-    date: '2026-12-08',
-    minutes: 8,
-    featured: true
+    "slug": "int4-kernels-llm-decoding",
+    "title": "Reading fewer bytes: what I learned writing 4-bit GPU kernels for LLM decoding",
+    "dek": "Why a 4-bit kernel should be 4× faster, why ours often wasn’t, and the one measurement bug that inflated every number by up to 1.65×.",
+    "category": "research",
+    "date": "2026-12-08",
+    "minutes": 9,
+    "featured": true
   },
   {
-    slug: 'placeholder-experience-1',
-    title: 'Placeholder experience headline',
-    dek: 'A short summary of what happened, what you built and what you learned.',
-    category: 'experience',
-    date: '2026-12-06',
-    minutes: 6
+    "slug": "ml-research-hpc-distributed-training",
+    "title": "From months to hours: what training a model on a GPU cluster actually looks like",
+    "dek": "Inside a Verizon-sponsored research project at USC, and a plain-English guide to how distributed training works.",
+    "category": "research",
+    "date": "2026-12-03",
+    "minutes": 10
   },
   {
-    slug: 'placeholder-thoughts-1',
-    title: 'Placeholder thoughts headline',
-    dek: 'One line on the idea this essay argues for.',
-    category: 'thoughts',
-    date: '2026-12-04',
-    minutes: 4
+    "slug": "building-immuny",
+    "title": "Building Immuny: what co-founding a clinical AI app taught me about using LLMs less",
+    "dek": "We built an allergy tracker for families. The best decision we made was deciding where not to use the model.",
+    "category": "experience",
+    "date": "2026-11-30",
+    "minutes": 7
   },
   {
-    slug: 'placeholder-research-2',
-    title: 'Second placeholder research headline',
-    dek: 'A summary of the problem, the method and the number that moved.',
-    category: 'research',
-    date: '2026-12-02',
-    minutes: 10
+    "slug": "ml-engineering-in-production",
+    "title": "From 42% to 93%: lessons from shipping ML systems that real users depend on",
+    "dek": "A face-recognition pipeline, a lead-scoring model and a 13-agent LLM system. Different problems, same lessons.",
+    "category": "experience",
+    "date": "2026-11-25",
+    "minutes": 8
   },
   {
-    slug: 'placeholder-experience-2',
-    title: 'Second placeholder experience headline',
-    dek: 'A summary of a role, a team or a project and what it taught you.',
-    category: 'experience',
-    date: '2026-11-30',
-    minutes: 5
-  },
-  {
-    slug: 'placeholder-thoughts-2',
-    title: 'Second placeholder thoughts headline',
-    dek: 'A shorter note on something you keep coming back to.',
-    category: 'thoughts',
-    date: '2026-11-28',
-    minutes: 3
+    "slug": "debugging-101",
+    "title": "Debugging 101: the skill that matters most now that AI writes the code",
+    "dek": "Software engineering has shifted from writing code to reading, checking and fixing it. Here’s how I debug, and the tools I reach for going into 2027.",
+    "category": "thoughts",
+    "date": "2026-11-20",
+    "minutes": 8
   }
 ];
 

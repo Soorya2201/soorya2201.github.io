@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Debugging 101: the skill that matters most now that AI writes the code — Soorya Narayanan</title>
+  <meta name="description" content="Software engineering has shifted from writing code to reading, checking and fixing it. Here’s how I debug, and the tools I reach for going into 2027." />
+  <meta name="robots" content="noindex" />
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="../assets/favicon-180.png" />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/blog.css" />
+</head>
+<body class="blog" data-root="../">
+  <header class="site-header">
+    <a href="../index.html" class="logo-sun" aria-label="Home">
+      <img src="../assets/sun-logo.png" alt="Sun logo" class="logo-sun-img" width="52" height="52" />
+    </a>
+    <nav class="main-nav">
+      <a href="../index.html">ABOUT</a>
+      <a href="../projects.html">PROJECTS</a>
+      <a href="../cv.html">CV</a>
+      <button id="theme-toggle" aria-label="Toggle dark mode">☾</button>
+    </nav>
+  </header>
+
+  <main>
+    <article class="post" data-slug="debugging-101">
+      <a class="back-link" href="../blog.html">← All articles</a>
+
+      <header class="post-header">
+        <div class="kicker">Thoughts</div>
+        <h1>Debugging 101: the skill that matters most now that AI writes the code</h1>
+        <p class="dek">Software engineering has shifted from writing code to reading, checking and fixing it. Here’s how I debug, and the tools I reach for going into 2027.</p>
+        <div class="byline"><span>By <strong>Soorya Narayanan</strong></span><span>Nov 20, 2026</span><span>8 min read</span></div>
+      </header>
+
+      <div id="post-cover"></div>
+
+      <div class="post-body">
+<!-- AUDIT: you wrote "imprint"; I read it as instinct (the trained intuition for where a bug hides). Change the wording if you meant something else. Anecdotes come from your repos: int4-kernel-study (L2 flush), nika (DDP find_unused_parameters), Immuny (Amplify schedule), RL-Autonomous-Driving (reward hacking), Executorch_MOE_Qualcomm (QNN runner Windows crash fix). -->
+<p>A few years ago, most of an engineer’s day was spent writing code. Today an AI assistant can write a working first draft of almost anything in seconds. That hasn’t made engineers less necessary. It has moved the job. Most of my time now goes to reading code I didn’t type, deciding whether to trust it, and finding out why it doesn’t do what it claims.</p>
+<p>In other words: debugging. It used to be the part of the job you did after the real work. Now it is the real work.</p>
+
+<h2>Why it matters more in 2027</h2>
+<p>AI-generated code fails differently from human code. It’s fluent, confident and usually close. The bugs aren’t typos; they’re plausible-looking assumptions: a default that’s wrong for your setup, an edge case that’s silently skipped, a benchmark that measures the wrong thing. You can’t catch those by skimming. You catch them with instinct, the trained sense of where a bug is likely hiding, and that instinct only comes from debugging a lot of real systems.</p>
+
+<blockquote>AI made code cheap. It made judgment expensive.</blockquote>
+
+<h2>My loop</h2>
+<p>Every bug I fix goes through the same five steps:</p>
+<ol>
+  <li><strong>Reproduce it.</strong> If I can’t make it happen on demand, I can’t prove I fixed it.</li>
+  <li><strong>Shrink it.</strong> Cut the input, the model and the config until the bug is the only thing left.</li>
+  <li><strong>Form one hypothesis,</strong> and write it down before I test it.</li>
+  <li><strong>Measure, don’t guess.</strong> A profiler or a log line beats a theory.</li>
+  <li><strong>Leave a test behind,</strong> so the same bug can never come back quietly.</li>
+</ol>
+
+<h2>Bugs that taught me something</h2>
+<ul>
+  <li><strong>The ruler was broken.</strong> In a GPU kernel study, our cache flush inflated every latency by up to 1.65×. The bug was in the benchmark harness, not the kernels.</li>
+  <li><strong>The hang that was a correctness rule.</strong> A Mixture-of-Experts model froze under DDP whenever an expert got no tokens. The fix was a flag most people treat as a speed setting.</li>
+  <li><strong>The default that lied.</strong> A cloud scheduler’s “every two days” shorthand quietly ran every day.</li>
+  <li><strong>The agent that cheated.</strong> A reinforcement-learning car learned to farm reward instead of driving. Reshaping the reward took mean survival from 28 to 510 steps.</li>
+</ul>
+
+<h2>The tools I actually use</h2>
+<p><strong>For Python and services:</strong> a real debugger (<code>pdb</code> or the one in your editor) instead of print statements; <code>py-spy</code> to see where a live process is stuck without restarting it; structured logs with request IDs; and <code>git bisect</code> to find the exact commit that broke something.</p>
+<p><strong>For GPUs and ML:</strong> the PyTorch profiler and NVIDIA Nsight Systems for timelines; Nsight Compute for what a single kernel is doing; <code>CUDA_LAUNCH_BLOCKING=1</code> so an error points at the right line; <code>compute-sanitizer</code> for memory errors; and <code>NCCL_DEBUG=INFO</code> plus <code>TORCH_DISTRIBUTED_DEBUG=DETAIL</code> when distributed training hangs.</p>
+<p><strong>For AI-written code:</strong> I ask the assistant to explain its own change and then check the explanation against the code; I make it write the failing test first; and I never accept a performance claim without running the benchmark myself.</p>
+
+<h2>How I keep getting better</h2>
+<p>I keep a short log of every bug that took more than an hour: what it looked like, what it actually was, and what would have found it sooner. Patterns show up quickly. That log is the closest thing I have to the instinct I described above, and it’s the one part of this job no assistant can do for me.</p>
+      </div>
+
+      <p class="post-end" aria-hidden="true">■</p>
+
+      <nav class="post-nav" id="post-nav" aria-label="More posts"></nav>
+    </article>
+
+    <section class="more-wrap" aria-label="More articles">
+      <h2 class="grid-head">More articles</h2>
+      <div class="post-grid" id="more-posts"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer"><span class="footer-quote">"AI is powerful—but weird."</span> © 2026 Soorya Narayanan</footer>
+
+  <script src="../js/theme.js"></script>
+  <script src="../js/posts.js"></script>
+  <script src="../js/blog.js"></script>
+</body>
+</html>

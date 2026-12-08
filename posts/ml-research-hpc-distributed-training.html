@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>From months to hours: what training a model on a GPU cluster actually looks like — Soorya Narayanan</title>
+  <meta name="description" content="Inside a Verizon-sponsored research project at USC, and a plain-English guide to how distributed training works." />
+  <meta name="robots" content="noindex" />
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="../assets/favicon-180.png" />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/blog.css" />
+</head>
+<body class="blog" data-root="../">
+  <header class="site-header">
+    <a href="../index.html" class="logo-sun" aria-label="Home">
+      <img src="../assets/sun-logo.png" alt="Sun logo" class="logo-sun-img" width="52" height="52" />
+    </a>
+    <nav class="main-nav">
+      <a href="../index.html">ABOUT</a>
+      <a href="../projects.html">PROJECTS</a>
+      <a href="../cv.html">CV</a>
+      <button id="theme-toggle" aria-label="Toggle dark mode">☾</button>
+    </nav>
+  </header>
+
+  <main>
+    <article class="post" data-slug="ml-research-hpc-distributed-training">
+      <a class="back-link" href="../blog.html">← All articles</a>
+
+      <header class="post-header">
+        <div class="kicker">Research</div>
+        <h1>From months to hours: what training a model on a GPU cluster actually looks like</h1>
+        <p class="dek">Inside a Verizon-sponsored research project at USC, and a plain-English guide to how distributed training works.</p>
+        <div class="byline"><span>By <strong>Soorya Narayanan</strong></span><span>Dec 3, 2026</span><span>10 min read</span></div>
+      </header>
+
+      <div id="post-cover"></div>
+
+      <div class="post-body">
+<!-- AUDIT: PMNet facts from your CV/resume (98% fidelity, 19,000+ samples, MAE -57%, MFU 30%→37%, 2×A40/A100, SLURM, torchrun, FP16). Confirm what you can say publicly about the Verizon project and whether to name PMNet. -->
+<p>Since January I’ve been a Graduate ML Researcher in USC’s WiDES Lab, on a project sponsored by Verizon. The question sounds simple: if you place a cell transmitter at a given spot in a city, how strong will its signal be everywhere else? Engineers answer it with ray-tracing simulations that model how radio waves bounce off buildings. They’re accurate, and they’re slow. A city-scale study can take months.</p>
+<p>Our job was to productionize PMNet, a 3D autoencoder that learns to predict those signal-loss maps directly from city geometry. Done right, a model answers in seconds what a simulator answers in days.</p>
+
+<h2>The research part</h2>
+<p>Most of the work happens before training. I built the ETL pipeline that fuses ray-tracing outputs (Wireless InSite and NVIDIA Sionna) with 3D urban geometry and turns them into ML-ready datasets: more than 19,000 geospatial samples. Then came training, evaluation, and a lot of profiling.</p>
+<p>The result: simulation turnaround went from <strong>months to hours at 98% fidelity</strong>, test-set error (MAE) dropped by <strong>57%</strong>, and we delivered transmitter placement recommendations to Verizon.</p>
+
+<h2>Why one GPU isn’t enough</h2>
+<p>A model like this, trained on tens of thousands of 3D samples, takes a long time on a single GPU. So the training runs on USC’s high-performance computing cluster across A40 and A100 GPUs. Here’s how that works, without the jargon.</p>
+
+<h2>Distributed training in four ideas</h2>
+<p><strong>1. Data parallelism.</strong> Every GPU gets a full copy of the model and a different slice of each batch. Each one runs forward and backward passes on its own slice and computes its own gradients.</p>
+<p><strong>2. All-reduce.</strong> Before anyone updates their weights, the GPUs average their gradients so every copy stays identical. The classic way to do that is a <em>ring all-reduce</em>: the GPUs pass chunks of gradient around a ring, adding as they go, so each GPU sends about the same amount of data no matter how many GPUs join. PyTorch’s DistributedDataParallel (DDP) does this for you, and overlaps it with the backward pass.</p>
+<p><strong>3. Mixed precision.</strong> Running most of the math in 16-bit floats roughly halves memory traffic and uses the GPU’s tensor cores. A loss scaler keeps small gradients from rounding to zero.</p>
+<p><strong>4. The scheduler.</strong> On a shared cluster you don’t just “run” code. You ask SLURM for GPUs, it queues your job, and <code>torchrun</code> starts one process per GPU and wires them together.</p>
+
+<pre><code># one training job on the cluster, simplified
+#SBATCH --gres=gpu:a100:2
+#SBATCH --time=08:00:00
+torchrun --nproc_per_node=2 train.py --precision fp16</code></pre>
+
+<blockquote>Adding GPUs only helps if they spend their time computing, not waiting on each other.</blockquote>
+
+<h2>Measuring whether it’s actually faster</h2>
+<p>The honest metric is Model FLOPs Utilization (MFU): the share of the GPU’s peak math the model actually uses. Profiling the pipeline end to end, finding where the GPUs waited on data loading and communication, and fixing those spots raised MFU from <strong>30% to 37%</strong>. I also ran scaling curves, timing the same job on more GPUs, to check that extra hardware bought real speed rather than more waiting.</p>
+
+<h2>I built one by hand to understand it</h2>
+<p>To really understand the communication step, I wrote a ring all-reduce from scratch on PyTorch’s point-to-point primitives and benchmarked it against DDP in <a href="https://github.com/Soorya2201/nika-moe-transformer-from-scratch" target="_blank" rel="noopener">Nika</a>, a small Mixture-of-Experts transformer I built from scratch. One finding surprised me: for MoE models, DDP’s <code>find_unused_parameters=True</code> isn’t a performance knob, it’s a correctness requirement. When a batch sends no tokens to an expert, that expert gets no gradient, and DDP will hang waiting for one unless you tell it to expect that.</p>
+
+<h2>What research taught me about engineering</h2>
+<p>Research rewards being right more than being fast, and that has changed how I build things. Every number gets a baseline. Every speedup gets a profile behind it. And when a result looks too good, I go looking for the bug before I write it down.</p>
+      </div>
+
+      <p class="post-end" aria-hidden="true">■</p>
+
+      <nav class="post-nav" id="post-nav" aria-label="More posts"></nav>
+    </article>
+
+    <section class="more-wrap" aria-label="More articles">
+      <h2 class="grid-head">More articles</h2>
+      <div class="post-grid" id="more-posts"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer"><span class="footer-quote">"AI is powerful—but weird."</span> © 2026 Soorya Narayanan</footer>
+
+  <script src="../js/theme.js"></script>
+  <script src="../js/posts.js"></script>
+  <script src="../js/blog.js"></script>
+</body>
+</html>
