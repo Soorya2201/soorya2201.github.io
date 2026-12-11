@@ -14,7 +14,7 @@
 window.POSTS = [
   {
     "slug": "int4-kernels-llm-decoding",
-    "title": "Reading fewer bytes: what I learned writing 4-bit GPU kernels for LLM decoding",
+    "title": "Honey, I Shrunk the Weights",
     "dek": "Why a 4-bit kernel should be 4× faster, why ours often wasn’t, and the one measurement bug that inflated every number by up to 1.65×.",
     "category": "research",
     "date": "2026-12-08",
@@ -47,7 +47,7 @@ window.POSTS = [
   },
   {
     "slug": "debugging-101",
-    "title": "Debugging 101: the skill that matters most now that AI writes the code",
+    "title": "Debugging 101",
     "dek": "Software engineering has shifted from writing code to reading, checking and fixing it. Here’s how I debug, and the tools I reach for going into 2027.",
     "category": "thoughts",
     "date": "2026-11-20",
