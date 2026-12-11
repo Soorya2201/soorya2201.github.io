@@ -15,6 +15,8 @@
 window.POSTS = [
   {
     "slug": "int4-kernels-llm-decoding",
+    "cover": "assets/blog/shrunk-weights-cover.jpg",
+    "coverAlt": "Hand-drawn illustration: a big 16-bit weight matrix is zapped by an INT4 quantizer machine into a small 4-bit matrix, next to a chalkboard reading W times X equals Y",
     "title": "Honey, I Shrunk the Weights",
     "dek": "Why a 4-bit kernel should be 4× faster, why ours often wasn’t, and the one measurement bug that inflated every number by up to 1.65×.",
     "category": "research",

@@ -609,6 +609,15 @@ a:hover .post-cover img {
 .sketch-chart.sc-pending .sc-seg b { opacity: 0; }
 .sc-seg::before, .sc-seg::after { transition: opacity 0.3s ease calc(var(--i, 0) * 120ms); }
 
+.sc-group {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin: 0 0 18px;
+}
+
 .sc-legend {
   display: flex;
   flex-wrap: wrap;

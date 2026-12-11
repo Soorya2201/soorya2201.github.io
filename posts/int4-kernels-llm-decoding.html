@@ -9,7 +9,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="../assets/favicon-180.png" />
   <link rel="stylesheet" href="../css/style.css" />
-  <link rel="stylesheet" href="../css/blog.css?v=20261211e" />
+  <link rel="stylesheet" href="../css/blog.css?v=20261211f" />
 </head>
 <body class="blog" data-root="../">
   <header class="site-header">
@@ -43,12 +43,34 @@
 <p>That makes decoding a strange workload. The arithmetic is tiny, so the GPU’s compute units sit mostly idle. The time is set almost entirely by how fast the GPU can pull weights out of memory. So the obvious way to go faster is to read fewer bytes. Store each weight in 4 bits instead of 16 and you read about 4× less data, so a good 4-bit kernel should be up to about 4× faster.</p>
 <p>This semester, for our Parallel and Distributed Computing course, my team and I tested that claim on an NVIDIA A100. We compared two production kernels (Marlin, which vLLM uses, and TorchAO) and our own kernels in Triton and CUDA against the standard 16-bit cuBLAS baseline, using the exact layer shapes of Llama-3-8B.</p>
 
+<figure class="sketch-chart" aria-labelledby="sc-bytes-title">
+  <div class="sc-title" id="sc-bytes-title">Weights read for every token</div>
+  <p class="sc-sub">Llama-3-8B, all layers, one decoding step</p>
+    <div class="sc-row"><span class="sc-year">FP16<small>16-bit</small></span><div class="sc-bar" aria-hidden="true"><span class="sc-seg s-debug" style="--v:100"><b>≈16 GB</b></span></div></div>
+    <div class="sc-row"><span class="sc-year">INT4<small>4-bit</small></span><div class="sc-bar" aria-hidden="true"><span class="sc-seg s-write" style="--v:25"><b>≈4 GB</b></span></div></div>
+  <table class="sr-only"><caption>Weights read per token</caption><tr><th>Format</th><th>Bytes</th></tr><tr><td>FP16</td><td>about 16 GB</td></tr><tr><td>INT4</td><td>about 4 GB</td></tr></table>
+  <figcaption>Same model, a quarter of the bytes. Since decoding waits on memory, that is where the “up to 4×” comes from. INT4 also stores a small scale per group of weights, so the real number is a little above 4 GB.</figcaption>
+</figure>
+
 <h2>The setup</h2>
 <p>We measured 4 layers × 9 batch sizes × 3 quantization group sizes × 8 implementations: <strong>864 measurements</strong>, every one of them checked for correctness before it was timed. A kernel that gave a wrong answer got no speed number. The harness ran 25 warm-up runs and 100 timed runs per case and reported the median, and 263 automated tests ran at the start of every GPU job on USC’s CARC cluster.</p>
 
 <h2>What we found</h2>
 <p>For one token at a time, the hypothesis held. Marlin, TorchAO and our CUDA kernel were <strong>1.5–3.1× faster</strong> than cuBLAS. On the largest layer (the MLP up-projection), Marlin took 50 µs against cuBLAS’s 158 µs. Our CUDA kernel matched Marlin exactly on the attention output layer: 17.4 µs each.</p>
 <p>Then the batch grows, and the story flips. With more tokens per step, each weight gets reused across many rows of activations, arithmetic starts to matter, and the 4-bit advantage shrinks and eventually reverses. Marlin stayed ahead of cuBLAS up to 32–128 tokens. Our CUDA kernel stopped winning at 1–2 tokens, for two reasons: it re-read the activations for every output column (about 15 GB of repeated reads at 64 tokens, against 58 MB of weights), and it ran on ordinary CUDA cores instead of tensor cores.</p>
+
+<figure class="sketch-chart" aria-labelledby="sc-lat-title">
+  <div class="sc-title" id="sc-lat-title">Microseconds per layer, one token</div>
+  <p class="sc-sub">NVIDIA A100, median of 100 runs. Shorter is faster.</p>
+  <div class="sc-group">MLP up-projection (largest layer)</div>
+    <div class="sc-row"><span class="sc-year">cuBLAS<small>FP16</small></span><div class="sc-bar" aria-hidden="true"><span class="sc-seg s-debug" style="--v:100"><b>158 µs</b></span></div></div>
+    <div class="sc-row"><span class="sc-year">Marlin<small>INT4</small></span><div class="sc-bar" aria-hidden="true"><span class="sc-seg s-write" style="--v:32"><b>50 µs</b></span></div></div>
+  <div class="sc-group">Attention output, our Triton kernel</div>
+    <div class="sc-row"><span class="sc-year">Triton<small>64 blocks</small></span><div class="sc-bar" aria-hidden="true"><span class="sc-seg s-other" style="--v:55"><b>87 µs</b></span></div></div>
+    <div class="sc-row"><span class="sc-year">Triton<small>split-K</small></span><div class="sc-bar" aria-hidden="true"><span class="sc-seg s-write" style="--v:20"><b>31 µs</b></span></div></div>
+  <table class="sr-only"><caption>Latency per layer for one token</caption><tr><th>Layer</th><th>Kernel</th><th>Latency</th></tr><tr><td>MLP up-projection</td><td>cuBLAS FP16</td><td>158 µs</td></tr><tr><td>MLP up-projection</td><td>Marlin INT4</td><td>50 µs</td></tr><tr><td>Attention output</td><td>Triton, 64 blocks</td><td>87 µs</td></tr><tr><td>Attention output</td><td>Triton, split-K</td><td>31 µs</td></tr></table>
+  <figcaption>Marlin is 3.2× faster than cuBLAS on the biggest layer. Our Triton kernel got 2.8× faster from split-K alone, a change that has nothing to do with 4-bit.</figcaption>
+</figure>
 
 <blockquote>Reading fewer bytes only helps if every part of the GPU is busy reading them.</blockquote>
 
@@ -57,6 +79,15 @@
 
 <h2>The bug that inflated every number</h2>
 <p>To make sure weights really come from GPU memory and not from cache, you flush the L2 cache before each timed run. We first did that by <em>writing</em> a large buffer. That turned out to be wrong: the dirty cache lines were written back to memory inside the timed region, which inflated latencies by up to <strong>1.65×</strong>. Switching to a flush that <em>reads</em> a 256 MB buffer fixed it. If we hadn’t run an A/B experiment on our own harness, every comparison in the project would have been quietly off.</p>
+
+<figure class="sketch-chart" aria-labelledby="sc-flush-title">
+  <div class="sc-title" id="sc-flush-title">Same kernel, two rulers</div>
+  <p class="sc-sub">Measured latency relative to the true value, worst case</p>
+    <div class="sc-row"><span class="sc-year">Before<small>write flush</small></span><div class="sc-bar" aria-hidden="true"><span class="sc-seg s-debug" style="--v:100"><b>1.65×</b></span></div></div>
+    <div class="sc-row"><span class="sc-year">After<small>read flush</small></span><div class="sc-bar" aria-hidden="true"><span class="sc-seg s-review" style="--v:61"><b>1.00×</b></span></div></div>
+  <table class="sr-only"><caption>Effect of the cache flush method on measured latency</caption><tr><th>Flush</th><th>Measured / true</th></tr><tr><td>Write-based flush</td><td>up to 1.65×</td></tr><tr><td>Read-based flush</td><td>1.00×</td></tr></table>
+  <figcaption>Writing the flush buffer left dirty cache lines that were written back during the timed run. Reading it instead removed the extra time.</figcaption>
+</figure>
 
 <h2>What I took away</h2>
 <p>Three things I now check before I trust any kernel number:</p>
@@ -82,7 +113,7 @@
   <footer class="site-footer"><span class="footer-quote">"AI is powerful—but weird."</span> © 2026 Soorya Narayanan</footer>
 
   <script src="../js/theme.js"></script>
-  <script src="../js/posts.js?v=20261211e"></script>
-  <script src="../js/blog.js?v=20261211e"></script>
+  <script src="../js/posts.js?v=20261211f"></script>
+  <script src="../js/blog.js?v=20261211f"></script>
 </body>
 </html>
