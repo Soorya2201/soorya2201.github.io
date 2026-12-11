@@ -269,7 +269,7 @@ a:hover .post-cover img {
   gap: 48px 36px;
 }
 
-.post-card[hidden] {
+.blog a.post-card[hidden] {
   display: none;
 }
 

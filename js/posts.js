@@ -9,6 +9,7 @@
     date      "YYYY-MM-DD"
     minutes   read time
     cover     optional image path, e.g. "assets/blog/my-post.jpg" (a typeset cover is drawn when left out)
+    coverAlt  optional description of the cover image, for screen readers
     featured  optional, true for the lead story at the top of the blog page
 */
 window.POSTS = [
@@ -31,7 +32,9 @@ window.POSTS = [
   },
   {
     "slug": "building-immuny",
-    "title": "Building Immuny: what co-founding a clinical AI app taught me about using LLMs less",
+    "cover": "assets/blog/immuny-cover.jpg",
+    "coverAlt": "The Immuny team at our showcase booth, standing beside the Immuny Allergy AI Ally poster",
+    "title": "Co-founding Immuny",
     "dek": "We built an allergy tracker for families. The best decision we made was deciding where not to use the model.",
     "category": "experience",
     "date": "2026-11-30",

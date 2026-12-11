@@ -16,7 +16,7 @@
   function url(p) { return root + 'posts/' + p.slug + '.html'; }
   function cover(p, size) {
     if (p.cover) {
-      return '<div class="post-cover ' + size + '"><img src="' + esc(root + p.cover) + '" alt="" loading="lazy" /></div>';
+      return '<div class="post-cover ' + size + '"><img src="' + esc(root + p.cover) + '" alt="' + esc(p.coverAlt || '') + '" loading="lazy" /></div>';
     }
     return '<div class="post-cover typeset cat-' + esc(p.category) + ' ' + size + '" aria-hidden="true">' +
       '<span>' + esc(CATS[p.category] || p.category) + '</span></div>';
