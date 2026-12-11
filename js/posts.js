@@ -32,8 +32,6 @@ window.POSTS = [
   },
   {
     "slug": "building-immuny",
-    "cover": "assets/blog/immuny-cover.jpg",
-    "coverAlt": "The Immuny team at our showcase booth, standing beside the Immuny Allergy AI Ally poster",
     "title": "Co-founding Immuny",
     "dek": "We built an allergy tracker for families. The best decision we made was deciding where not to use the model.",
     "category": "experience",
@@ -50,6 +48,8 @@ window.POSTS = [
   },
   {
     "slug": "debugging-101",
+    "cover": "assets/blog/debugging-cover.jpg",
+    "coverAlt": "A lone person standing on a long, empty escalator under a glass canopy, seen from above",
     "title": "Debugging 101",
     "dek": "Software engineering has shifted from writing code to reading, checking and fixing it. Here’s how I debug, and the tools I reach for going into 2027.",
     "category": "thoughts",
