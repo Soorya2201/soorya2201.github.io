@@ -9,7 +9,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="../assets/favicon-180.png" />
   <link rel="stylesheet" href="../css/style.css" />
-  <link rel="stylesheet" href="../css/blog.css?v=20261211c" />
+  <link rel="stylesheet" href="../css/blog.css?v=20261211e" />
 </head>
 <body class="blog" data-root="../">
   <header class="site-header">
@@ -42,10 +42,40 @@
 <p>A few years ago, most of an engineer’s day was spent writing code. Today an AI assistant can write a working first draft of almost anything in seconds. That hasn’t made engineers less necessary. It has moved the job. Most of my time now goes to reading code I didn’t type, deciding whether to trust it, and finding out why it doesn’t do what it claims.</p>
 <p>In other words: debugging. It used to be the part of the job you did after the real work. Now it is the real work.</p>
 
+<p>The numbers back this up. In 2024, IDC found developers spent just 16% of their time on application development. In Stack Overflow’s 2025 survey of more than 49,000 developers, the top frustration was AI answers that are “almost right, but not quite” (66%), and 45% said debugging AI-generated code takes more time. A 2025 randomized trial by METR found experienced developers were 19% <em>slower</em> with AI tools, even though they believed they were faster. Put the studies side by side and the shape of the week is clear:</p>
+
+<!-- AUDIT: the bar values are my estimates built from the cited studies, not figures from one survey. 2018: Stripe 2018 (17.3 of ~41 hrs/week on maintenance incl. debugging) and Cambridge/Undo 2013 (~50% of programming time finding and fixing bugs). 2024: IDC 2024 (16% on application development). 2026: Microsoft "Time Warp" 2025 (coding ~11% of the week), Stack Overflow 2025, Harness 2025 (67% spend more time debugging AI code), METR 2025. -->
+<figure class="sketch-chart" aria-labelledby="sc-week-title">
+  <div class="sc-title" id="sc-week-title">Where a developer’s week goes</div>
+  <p class="sc-sub">Estimated share of working hours</p>
+    <div class="sc-row"><span class="sc-year">2018<small>Before AI</small></span><div class="sc-bar" aria-hidden="true"><span class="sc-seg s-write" style="--v:25"><b>25%</b></span><span class="sc-seg s-debug" style="--v:35"><b>35%</b></span><span class="sc-seg s-review" style="--v:15"><b>15%</b></span><span class="sc-seg s-other" style="--v:25"><b>25%</b></span></div></div>
+    <div class="sc-row"><span class="sc-year">2024<small>Copilots</small></span><div class="sc-bar" aria-hidden="true"><span class="sc-seg s-write" style="--v:16"><b>16%</b></span><span class="sc-seg s-debug" style="--v:38"><b>38%</b></span><span class="sc-seg s-review" style="--v:18"><b>18%</b></span><span class="sc-seg s-other" style="--v:28"><b>28%</b></span></div></div>
+    <div class="sc-row"><span class="sc-year">2026<small>Agents, est.</small></span><div class="sc-bar" aria-hidden="true"><span class="sc-seg s-write" style="--v:10"><b>10%</b></span><span class="sc-seg s-debug" style="--v:45"><b>45%</b></span><span class="sc-seg s-review" style="--v:25"><b>25%</b></span><span class="sc-seg s-other" style="--v:20"><b>20%</b></span></div></div>
+  <ul class="sc-legend">
+    <li><i class="s-write"></i>Writing new code</li>
+    <li><i class="s-debug"></i>Debugging &amp; fixing</li>
+    <li><i class="s-review"></i>Reading &amp; reviewing code</li>
+    <li><i class="s-other"></i>Meetings &amp; everything else</li>
+  </ul>
+  <table class="sr-only">
+    <caption>Estimated share of a developer’s week, by year</caption>
+    <tr><th>Year</th><th>Writing new code</th><th>Debugging and fixing</th><th>Reading and reviewing</th><th>Meetings and other</th></tr>
+    <tr><td>2018</td><td>25%</td><td>35%</td><td>15%</td><td>25%</td></tr>
+    <tr><td>2024</td><td>16%</td><td>38%</td><td>18%</td><td>28%</td></tr>
+    <tr><td>2026 (estimate)</td><td>10%</td><td>45%</td><td>25%</td><td>20%</td></tr>
+  </table>
+  <figcaption>My estimates, combining <a href="https://stripe.com/files/reports/the-developer-coefficient.pdf" target="_blank" rel="noopener">Stripe (2018)</a>, <a href="https://www.jbs.cam.ac.uk/2013/research-by-cambridge-mbas-for-tech-firm-undo-finds-software-bugs-cost-the-industry-316-billion-a-year/" target="_blank" rel="noopener">Cambridge/Undo (2013)</a>, <a href="https://www.infoworld.com/article/3831759/developers-spend-most-of-their-time-not-coding-idc-report.html" target="_blank" rel="noopener">IDC (2024)</a>, <a href="https://arxiv.org/abs/2502.15287" target="_blank" rel="noopener">Microsoft “Time Warp” (2025)</a>, <a href="https://stackoverflow.blog/2025/07/29/developers-remain-willing-but-reluctant-to-use-ai-the-2025-developer-survey-results-are-here" target="_blank" rel="noopener">Stack Overflow (2025)</a>, <a href="https://www.harness.io/press-and-news/harness-report-reveals-ai-velocity-paradox-productivity-gains-undone-by-downstream-bottlenecks" target="_blank" rel="noopener">Harness (2025)</a> and <a href="https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/" target="_blank" rel="noopener">METR (2025)</a>. The categories overlap in real life, so read them as rough shares.</figcaption>
+</figure>
+
 <h2>Why it matters more in 2027</h2>
 <p>AI-generated code fails differently from human code. It’s fluent, confident and usually close. The bugs aren’t typos; they’re plausible-looking assumptions: a default that’s wrong for your setup, an edge case that’s silently skipped, a benchmark that measures the wrong thing. You can’t catch those by skimming. You catch them with instinct, the trained sense of where a bug is likely hiding, and that instinct only comes from debugging a lot of real systems.</p>
 
 <blockquote>AI made code cheap. It made judgment expensive.</blockquote>
+
+<figure>
+  <img src="../assets/blog/debugging-crowd.jpg" alt="A crowded escalator tunnel in motion blur, with one person standing perfectly still and in focus in the middle" width="1600" height="1067" loading="lazy" />
+  <figcaption>Debugging is standing still while everything else moves.</figcaption>
+</figure>
 
 <h2>My loop</h2>
 <p>Every bug I fix goes through the same five steps:</p>
@@ -88,7 +118,7 @@
   <footer class="site-footer"><span class="footer-quote">"AI is powerful—but weird."</span> © 2026 Soorya Narayanan</footer>
 
   <script src="../js/theme.js"></script>
-  <script src="../js/posts.js?v=20261211c"></script>
-  <script src="../js/blog.js?v=20261211c"></script>
+  <script src="../js/posts.js?v=20261211e"></script>
+  <script src="../js/blog.js?v=20261211e"></script>
 </body>
 </html>

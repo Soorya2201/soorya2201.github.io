@@ -101,4 +101,28 @@
       }
     }
   }
+
+  /* ---------- Sketch charts: grow bars when scrolled into view ---------- */
+  const charts = Array.from(document.querySelectorAll('.sketch-chart'));
+  charts.forEach(function (chart) {
+    chart.querySelectorAll('.sc-bar').forEach(function (bar) {
+      Array.from(bar.children).forEach(function (seg, i) {
+        seg.style.setProperty('--i', i);
+        if (parseFloat(seg.style.getPropertyValue('--v')) < 9) seg.classList.add('narrow');
+      });
+    });
+  });
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (charts.length && 'IntersectionObserver' in window && !reduce) {
+    charts.forEach(function (c) { c.classList.add('sc-pending'); });
+    const io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) {
+          e.target.classList.remove('sc-pending');
+          io.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.35 });
+    charts.forEach(function (c) { io.observe(c); });
+  }
 })();
