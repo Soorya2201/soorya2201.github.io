@@ -18,10 +18,10 @@ window.POSTS = [
     "cover": "assets/blog/shrunk-weights-cover.jpg",
     "coverAlt": "Hand-drawn illustration: a big 16-bit weight matrix is zapped by an INT4 quantizer machine into a small 4-bit matrix, next to a chalkboard reading W times X equals Y",
     "title": "Honey, I Shrunk the Weights",
-    "dek": "Why a 4-bit kernel should be 4× faster, why ours often wasn’t, and the one measurement bug that inflated every number by up to 1.65×.",
+    "dek": "I set out to beat Marlin, the 4-bit kernel inside vLLM. My CUDA kernel tied it on one layer. Here’s how, and what stands between me and the rest.",
     "category": "research",
     "date": "2026-12-08",
-    "minutes": 9,
+    "minutes": 10,
     "featured": true
   },
   {
