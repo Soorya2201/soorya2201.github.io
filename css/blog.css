@@ -677,6 +677,47 @@ a:hover .post-cover img {
   .sc-seg { font-size: 12px; }
 }
 
+/* ---------- "Ask me" callout at the end of a post ---------- */
+.post-body .ask-me {
+  margin: 48px 0 8px;
+  padding: 28px 28px 24px;
+  border-top: 3px double var(--ink);
+  border-bottom: 3px double var(--ink);
+  text-align: center;
+}
+
+.ask-me .ask-label {
+  display: block;
+  font-family: var(--news-sans);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 12px;
+}
+
+.post-body .ask-me .ask-q {
+  font-family: var(--news-serif);
+  font-size: 32px;
+  font-style: italic;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--ink);
+  margin: 0 0 14px;
+}
+
+.post-body .ask-me .ask-more {
+  font-size: 17px;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+@media (max-width: 640px) {
+  .post-body .ask-me { padding: 22px 4px 18px; }
+  .post-body .ask-me .ask-q { font-size: 25px; }
+}
+
 /* ---------- Responsive ---------- */
 @media (max-width: 960px) {
   .lead-story { grid-template-columns: 1fr; }

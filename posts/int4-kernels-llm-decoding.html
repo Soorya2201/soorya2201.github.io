@@ -9,7 +9,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="../assets/favicon-180.png" />
   <link rel="stylesheet" href="../css/style.css" />
-  <link rel="stylesheet" href="../css/blog.css?v=20261211g" />
+  <link rel="stylesheet" href="../css/blog.css?v=20261211h" />
 </head>
 <body class="blog" data-root="../">
   <header class="site-header">
@@ -32,7 +32,7 @@
         <div class="kicker">Research</div>
         <h1>Honey, I Shrunk the Weights</h1>
         <p class="dek">I set out to beat Marlin, the 4-bit kernel inside vLLM. My CUDA kernel tied it on one layer. Here’s how, and what stands between me and the rest.</p>
-        <div class="byline"><span>By <strong>Soorya Narayanan</strong></span><span>Dec 8, 2026</span><span>10 min read</span></div>
+        <div class="byline"><span>By <strong>Soorya Narayanan</strong></span><span>Dec 8, 2026</span><span>8 min read</span></div>
       </header>
 
       <div id="post-cover"></div>
@@ -109,27 +109,18 @@
 </figure>
 
 <h2>Where Marlin pulls away</h2>
-<p>Then I made the batch bigger, and things got interesting.</p>
-<p>With more tokens per step, each weight gets reused many times, and suddenly the arithmetic matters again. Marlin stayed faster than cuBLAS up to 32–128 tokens. My kernel stopped winning at 1–2 tokens.</p>
-<p>When I dug in, I found two clear reasons:</p>
+<p>Bigger batches flip the story. Each weight gets reused across many tokens, so the math starts to matter again. Marlin beat cuBLAS up to 32–128 tokens. Mine stopped at 1–2. Two reasons:</p>
 <ol>
-  <li><strong>I was re-reading the input.</strong> My kernel loaded the activations again for every output column. At 64 tokens on the biggest layer, that added up to about 15 GB of repeated reads, against just 58 MB of weights. I’d shrunk the weights and then drowned in activations.</li>
-  <li><strong>I wasn’t using tensor cores.</strong> My kernel ran on ordinary CUDA cores. Marlin uses tensor cores, the A100’s dedicated matrix-math hardware. Once there’s real math to do, that’s a huge advantage.</li>
+  <li><strong>I re-read the input.</strong> At 64 tokens, my kernel read about 15 GB of activations to use just 58 MB of weights.</li>
+  <li><strong>No tensor cores.</strong> Marlin uses the A100’s matrix hardware. I used ordinary CUDA cores.</li>
 </ol>
-<p>That was the most useful thing I learned. Marlin isn’t fast because of one trick. It’s fast because it never wastes a byte <em>and</em> never wastes a math unit.</p>
+<p>Marlin wins because it wastes neither bytes nor math units.</p>
 
-<blockquote>Reading fewer bytes only helps if every part of the GPU is busy reading them.</blockquote>
+<h2>Keep every SM busy</h2>
+<p>The A100 has 108 SMs, its independent workers. Our first Triton kernel gave the attention output layer only 64 chunks of work, so 44 SMs sat idle. Splitting the work further (split-K) took it from <strong>87 µs to 31 µs</strong>.</p>
 
-<h2>The Triton lesson: keep every worker busy</h2>
-<p>We also wrote kernels in Triton, and our first one surprised us in the wrong direction.</p>
-<p>The A100 has 108 streaming multiprocessors, or SMs. Think of them as 108 independent workers. On the attention output layer, our first Triton kernel created only 64 chunks of work. So 44 workers sat idle, no matter how few bytes we read.</p>
-<p>The fix was split-K: cut the long dimension into pieces so there’s enough work to go around. That one change took the kernel from <strong>87 µs to 31 µs, 2.8× faster</strong>, and it had nothing to do with 4-bit.</p>
-
-<h2>The bug that inflated every number</h2>
-<p>This is my favorite part, because the bug wasn’t in any kernel.</p>
-<p>To time a kernel fairly, you clear the GPU’s L2 cache before each run. Otherwise the weights come from the cache instead of memory, and everything looks faster than it really is.</p>
-<p>We first cleared it by <em>writing</em> to a big buffer. That turned out to be wrong. The written data had to be flushed back to memory during the next timed run, which made kernels look up to <strong>1.65× slower</strong> than they really were.</p>
-<p>We switched to <em>reading</em> a 256 MB buffer instead, and the extra time disappeared.</p>
+<h2>The bug in our ruler</h2>
+<p>Before each timed run, we cleared the L2 cache by writing to a big buffer. The written data was flushed back to memory inside the timed run, which made kernels look up to <strong>1.65× slower</strong>. Reading the buffer instead fixed it.</p>
 
 <figure class="sketch-chart" aria-labelledby="sc-flush-title">
   <div class="sc-title" id="sc-flush-title">Same kernel, two rulers</div>
@@ -140,24 +131,22 @@
   <figcaption>Writing the flush buffer left dirty cache lines that were written back during the timed run. Reading it instead removed the extra time.</figcaption>
 </figure>
 
-<p>If we hadn’t tested our own ruler, every comparison in the project, including my kernel against Marlin, would have been quietly off.</p>
-
-<h2>What’s next: the rematch</h2>
-<p>I’m not done with Marlin. The two gaps are clear, and both are fixable:</p>
-<ul>
-  <li><strong>Load the input once.</strong> Keep the activations in fast shared memory, so every column reuses them instead of fetching them again.</li>
-  <li><strong>Move to tensor cores.</strong> Feed the unpacked weights into the A100’s matrix units, the same hardware Marlin uses.</li>
-</ul>
-<p>If those work, my kernel should stay ahead of cuBLAS at bigger batches, and the one-token race with Marlin gets a lot closer.</p>
+<h2>What’s next</h2>
+<p>Two fixes for the rematch: load the input once into shared memory, and move the math onto tensor cores.</p>
 
 <h2>What I took away</h2>
-<p>Three things I now check before I trust any kernel number:</p>
 <ul>
-  <li><strong>Roofline first.</strong> Work out the best the hardware allows before you write code, so you know what “good” looks like.</li>
-  <li><strong>Count the work.</strong> If your kernel can’t keep every SM busy, nothing else matters.</li>
-  <li><strong>Test the ruler.</strong> Your benchmark can be wrong too.</li>
+  <li><strong>Roofline first.</strong> Know the hardware’s best case before writing code.</li>
+  <li><strong>Count the work.</strong> If the SMs aren’t all busy, nothing else matters.</li>
+  <li><strong>Test the ruler.</strong> The benchmark can be wrong too.</li>
 </ul>
-<p>If you work on making models cheaper and faster to run, I’d love to compare notes. The full code, figures and methodology are on <a href="https://github.com/Soorya2201/int4-kernel-study" target="_blank" rel="noopener">GitHub</a>.</p>
+<p>Code, figures and methodology are on <a href="https://github.com/Soorya2201/int4-kernel-study" target="_blank" rel="noopener">GitHub</a>.</p>
+
+<aside class="ask-me">
+  <span class="ask-label">Ask me</span>
+  <p class="ask-q">How does a 16-bit weight survive being squeezed into 4 bits?</p>
+  <p class="ask-more">Or why tensor cores only matter once the batch grows. I’m happy to talk it through: <a href="mailto:soorya220104@gmail.com">email me</a> or find me on <a href="http://www.linkedin.com/in/soorya-venkat" target="_blank" rel="noopener">LinkedIn</a>.</p>
+</aside>
       </div>
 
       <p class="post-end" aria-hidden="true">■</p>
@@ -174,7 +163,7 @@
   <footer class="site-footer"><span class="footer-quote">"AI is powerful—but weird."</span> © 2026 Soorya Narayanan</footer>
 
   <script src="../js/theme.js"></script>
-  <script src="../js/posts.js?v=20261211g"></script>
-  <script src="../js/blog.js?v=20261211g"></script>
+  <script src="../js/posts.js?v=20261211h"></script>
+  <script src="../js/blog.js?v=20261211h"></script>
 </body>
 </html>

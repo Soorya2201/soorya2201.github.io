@@ -21,7 +21,7 @@ window.POSTS = [
     "dek": "I set out to beat Marlin, the 4-bit kernel inside vLLM. My CUDA kernel tied it on one layer. Here’s how, and what stands between me and the rest.",
     "category": "research",
     "date": "2026-12-08",
-    "minutes": 10,
+    "minutes": 8,
     "featured": true
   },
   {
