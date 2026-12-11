@@ -40,8 +40,7 @@
       <div class="post-body">
 <!-- AUDIT: team course project (EE 451) with Harsh Sharma and Surendira Balaji Natarajan. Numbers are from the int4-kernel-study README (CARC job 14591907, group size 128).
      Check: (1) the README says the project goal was a fair comparison, not beating Marlin. This post frames beating Marlin as YOUR personal goal; make sure that's how you'd tell it.
-     (2) It says "my CUDA kernel". Confirm you wrote it (or change to "our").
-     (3) "What's next" lists planned work (shared-memory activations, tensor cores). Keep it only if you plan to do it. -->
+     (2) It says "my CUDA kernel". Confirm you wrote it (or change to "our"). -->
 <p>Here’s a question I couldn’t stop thinking about this semester: can a kernel I write myself keep up with the best 4-bit kernel in production?</p>
 <p>The kernel I had in mind is <strong>Marlin</strong>. It’s the 4-bit matrix-multiply kernel inside vLLM, one of the most widely used engines for serving large language models. If you’ve used an open model served at scale, there’s a good chance Marlin did the math.</p>
 <p>So I gave myself a simple goal: <strong>beat Marlin.</strong> Or at least get close enough to understand exactly what stands in the way.</p>
@@ -131,15 +130,6 @@
   <figcaption>Writing the flush buffer left dirty cache lines that were written back during the timed run. Reading it instead removed the extra time.</figcaption>
 </figure>
 
-<h2>What’s next</h2>
-<p>Two fixes for the rematch: load the input once into shared memory, and move the math onto tensor cores.</p>
-
-<h2>What I took away</h2>
-<ul>
-  <li><strong>Roofline first.</strong> Know the hardware’s best case before writing code.</li>
-  <li><strong>Count the work.</strong> If the SMs aren’t all busy, nothing else matters.</li>
-  <li><strong>Test the ruler.</strong> The benchmark can be wrong too.</li>
-</ul>
 <p>Code, figures and methodology are on <a href="https://github.com/Soorya2201/int4-kernel-study" target="_blank" rel="noopener">GitHub</a>.</p>
 
 <aside class="ask-me">
