@@ -14,6 +14,14 @@
 */
 window.POSTS = [
   {
+    "slug": "npu-systolic-arrays-hackathon",
+    "title": "Gone in 1.71 Milliseconds",
+    "dek": "We had two days, one Snapdragon NPU and a hypothesis about systolic arrays. It won us second place at the AI Infra Summit Hackathon.",
+    "category": "experience",
+    "date": "2026-12-11",
+    "minutes": 7
+  },
+  {
     "slug": "int4-kernels-llm-decoding",
     "cover": "assets/blog/shrunk-weights-cover.jpg",
     "coverAlt": "Hand-drawn illustration: a big 16-bit weight matrix is zapped by an INT4 quantizer machine into a small 4-bit matrix, next to a chalkboard reading W times X equals Y",

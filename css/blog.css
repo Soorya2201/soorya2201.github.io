@@ -718,6 +718,78 @@ a:hover .post-cover img {
   .post-body .ask-me .ask-q { font-size: 25px; }
 }
 
+/* ---------- Systolic array diagram (animated wavefront) ---------- */
+.sa-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  margin: 4px 0 24px;
+}
+
+.sa-note {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  padding-left: 40px;
+}
+
+.sa-grid {
+  display: grid;
+  grid-template-columns: 34px repeat(4, 54px);
+  gap: 12px;
+  align-items: center;
+  justify-items: center;
+}
+
+.sa-x, .sa-y {
+  font-family: var(--news-serif);
+  font-size: 17px;
+  font-style: italic;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.sa-x::after { content: ' →'; font-style: normal; }
+
+.sa-cell {
+  width: 54px;
+  height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+  background: var(--bg);
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 14px;
+  animation: sa-pulse 3.2s ease-in-out infinite;
+  animation-delay: calc(var(--d) * 0.28s);
+}
+
+@keyframes sa-pulse {
+  0%, 30%, 100% { background: var(--bg); color: var(--ink); transform: none; }
+  12% { background: #4fb6ac; color: #16110d; transform: translate(-2px, -2px); }
+}
+
+.sa-legend { padding-left: 0; justify-content: center; }
+.sa-legend .s-write { --c: #4fb6ac; }
+
+.sketch-chart.sc-pending .sa-cell { animation: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sa-cell { animation: none; }
+}
+
+@media (max-width: 640px) {
+  .sa-grid { grid-template-columns: 28px repeat(4, 42px); gap: 8px; }
+  .sa-cell { width: 42px; height: 42px; font-size: 12px; box-shadow: 3px 3px 0 var(--ink); }
+  .sa-x, .sa-y { font-size: 15px; }
+  .sa-note { padding-left: 28px; font-size: 11px; }
+}
+
 /* ---------- Responsive ---------- */
 @media (max-width: 960px) {
   .lead-story { grid-template-columns: 1fr; }

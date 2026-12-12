@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gone in 1.71 Milliseconds — Soorya Narayanan</title>
+  <meta name="description" content="We had two days, one Snapdragon NPU and a hypothesis about systolic arrays. It won us second place at the AI Infra Summit Hackathon." />
+  <meta name="robots" content="noindex" />
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="../assets/favicon-180.png" />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/blog.css?v=20261211i" />
+</head>
+<body class="blog" data-root="../">
+  <header class="site-header">
+    <a href="../index.html" class="logo-sun" aria-label="Home">
+      <img src="../assets/sun-logo.png" alt="Sun logo" class="logo-sun-img" width="52" height="52" />
+    </a>
+    <nav class="main-nav">
+      <a href="../index.html">ABOUT</a>
+      <a href="../projects.html">PROJECTS</a>
+      <a href="../cv.html">CV</a>
+      <button id="theme-toggle" aria-label="Toggle dark mode">☾</button>
+    </nav>
+  </header>
+
+  <main>
+    <article class="post" data-slug="npu-systolic-arrays-hackathon">
+      <a class="back-link" href="../blog.html">← All articles</a>
+
+      <header class="post-header">
+        <div class="kicker">Experience</div>
+        <h1>Gone in 1.71 Milliseconds</h1>
+        <p class="dek">We had two days, one Snapdragon NPU and a hypothesis about systolic arrays. It won us second place at the AI Infra Summit Hackathon.</p>
+        <div class="byline"><span>By <strong>Soorya Narayanan</strong></span><span>Dec 11, 2026</span><span>7 min read</span></div>
+      </header>
+
+      <div id="post-cover"></div>
+
+      <div class="post-body">
+<!-- AUDIT: facts from the qualcomm-insightface-npu README and awards.html.
+     Check: (1) "two days" and the Day one / Day two split are written from your description; awards.html lists the hackathon as Sep 10–16, 2026.
+     (2) Prize wording: awards.html says "Second Best Solution" at lablab.ai's AI Infra Summit Hackathon, built on Qualcomm Snapdragon. Adjust if it was specifically the Qualcomm track.
+     (3) Teammates are not named. Add names in "Thank you" if you want.
+     (4) Qualcomm does not publish the Hexagon matrix engine's internal layout; the post says it is built for the same job, not that it is literally a systolic array.
+     (5) You asked earlier to keep face recognition off the homepage. This post explains it because it is the task; trim if you prefer. -->
+<p>In September, my team won second-best solution at lablab.ai’s AI Infra Summit Hackathon, building on Qualcomm Snapdragon. The heart of our project was one number: <strong>1.71 milliseconds</strong>.</p>
+<p>That is how long a ResNet-50 model takes to run on the Snapdragon X Elite’s NPU once we were done with it. All 188 of its layers run on the NPU. Not one falls back to the CPU.</p>
+<p>We had two days to get there. This is how we did it, and why I now think systolic arrays are one of the most elegant ideas in computing.</p>
+
+<h2>What we built</h2>
+<p>An access-control system that never sends a camera frame off the laptop.</p>
+<p>A webcam feeds a Snapdragon X Elite laptop. One model finds the faces. A second model, ArcFace ResNet-50, turns each face into 512 numbers. A quick comparison against a local allow-list decides: authorized or not.</p>
+<p>Only that verdict leaves the laptop. An Arduino Uno Q picks it up and lights one LED per person, green or red. It beeps when the answer is no.</p>
+<p>The faces stay on the device. That was the whole point. It is also why the model had to be fast enough to run there.</p>
+
+<h2>Systolic arrays</h2>
+<p>A CPU is a brilliant generalist. It can do anything, one careful step at a time. A neural network does not need brilliance. It needs the same multiply-add, billions of times.</p>
+<p>A systolic array is built for exactly that. Picture a grid of tiny workers. Each one can only multiply two numbers and add the result to a running total.</p>
+<p>The weights are loaded into the grid and stay there. Inputs enter from the left and move one step right on every clock tick. Partial sums move one step down. On every tick, every worker does one multiply-add and passes its numbers on.</p>
+<p>The name comes from the heart. Data pulses through the grid in waves, the way blood pulses through the body.</p>
+
+<figure class="sketch-chart systolic" aria-labelledby="sa-title">
+  <div class="sc-title" id="sa-title">A systolic array at work</div>
+  <p class="sc-sub">A 4×4 grid of multiply-add cells. Watch the wave move through it.</p>
+  <div class="sa-stage" aria-hidden="true">
+    <div class="sa-note">weights loaded once, then they stay put</div>
+    <div class="sa-grid">
+      <span class="sa-x">x<sub>1</sub></span><span class="sa-cell" style="--d:0">×+</span><span class="sa-cell" style="--d:1">×+</span><span class="sa-cell" style="--d:2">×+</span><span class="sa-cell" style="--d:3">×+</span>
+      <span class="sa-x">x<sub>2</sub></span><span class="sa-cell" style="--d:1">×+</span><span class="sa-cell" style="--d:2">×+</span><span class="sa-cell" style="--d:3">×+</span><span class="sa-cell" style="--d:4">×+</span>
+      <span class="sa-x">x<sub>3</sub></span><span class="sa-cell" style="--d:2">×+</span><span class="sa-cell" style="--d:3">×+</span><span class="sa-cell" style="--d:4">×+</span><span class="sa-cell" style="--d:5">×+</span>
+      <span class="sa-x">x<sub>4</sub></span><span class="sa-cell" style="--d:3">×+</span><span class="sa-cell" style="--d:4">×+</span><span class="sa-cell" style="--d:5">×+</span><span class="sa-cell" style="--d:6">×+</span>
+      <span></span><span class="sa-y">y<sub>1</sub> ↓</span><span class="sa-y">y<sub>2</sub> ↓</span><span class="sa-y">y<sub>3</sub> ↓</span><span class="sa-y">y<sub>4</sub> ↓</span>
+    </div>
+  </div>
+  <ul class="sc-legend sa-legend">
+    <li><i class="s-write"></i>Cell doing a multiply-add this tick</li>
+    <li>x → inputs step right</li>
+    <li>y ↓ sums step down</li>
+  </ul>
+  <figcaption>Each input is read from memory once, then reused by every cell in its row. That reuse is the whole trick.</figcaption>
+</figure>
+
+<p>Here is why it matters. Reading a number from memory costs far more time and energy than multiplying it. In a systolic array, each number is read once and then reused by a whole row of workers. Memory is touched rarely. Math happens constantly.</p>
+<p>Google built its TPU around this idea. Qualcomm’s Hexagon NPU has a dedicated matrix engine for the same reason. And ResNet-50 is almost entirely convolutions, which are matrix multiplies in disguise. It is exactly the work these engines were made for.</p>
+<p>There is a catch, though. The whole project hangs on it.</p>
+
+<h2>The hypothesis</h2>
+<p>A matrix engine only pays off if the work actually reaches it. If even one layer cannot run on the NPU, the data has to leave, visit the CPU and come back. That round trip can cost more than the layer itself.</p>
+<p>So before we wrote any code, we wrote down one hypothesis:</p>
+<blockquote>If every layer runs on the NPU, in integers, compiled ahead of time, recognition stops being the bottleneck.</blockquote>
+<p>Then we broke it into four smaller ones we could test one at a time:</p>
+<ol>
+  <li><strong>Dynamic shapes cause CPU fallback.</strong> The NPU compiler plans the whole grid in advance. It cannot plan for an input whose size might change.</li>
+  <li><strong>8-bit weights are enough. 8-bit activations are not.</strong> Integers are what the matrix engine does fastest. But face matching compares embeddings by angle, and clipped activations could quietly change who matches whom.</li>
+  <li><strong>Compiling ahead of time removes the startup cost.</strong> Prepare the model once, for this exact chip, not every time the app starts.</li>
+  <li><strong>A general vision model cannot identify people.</strong> We wanted to check this, not assume it.</li>
+</ol>
+
+<h2>Day one</h2>
+<p>We started with the model InsightFace ships: a 166 MB float32 file with dynamic input sizes.</p>
+<p>First, we pinned the input to one fixed shape, 1×3×112×112, and simplified the graph. Then we built a small calibration set using the exact preprocessing the model was trained with.</p>
+<p>Next, we quantized it on Qualcomm AI Hub to INT8 weights and INT16 activations, called W8A16, and compiled it for the Snapdragon X Elite. AI Hub ran it on real hardware and sent back a profile.</p>
+<p>188 of 188 layers on the NPU. 1.71 ms. That was the end of day one.</p>
+
+<h2>Day two</h2>
+<p>A fast model that gives the wrong answer is just a fast bug. So day two started with checking.</p>
+<p>We ran the quantized model on the device and compared its output with the original float model. They agreed at <strong>cosine 0.9985</strong>. The faces were still the same faces.</p>
+<p>We also tried DINOv3, a strong general vision model. Same-person and different-person scores overlapped. It could see faces. It could not tell them apart. We dropped it.</p>
+<p>Then we wired it all together: app, board, lights. We also made the app refuse to start without the NPU. Quietly running on the CPU at a tenth of the speed seemed worse than not running at all.</p>
+
+<figure class="sketch-chart sc-wide" aria-labelledby="sc-npu-title">
+  <div class="sc-title" id="sc-npu-title">Before and after the NPU</div>
+  <p class="sc-sub">Shorter is better</p>
+  <div class="sc-group">Embedding one face, inside our app</div>
+    <div class="sc-row"><span class="sc-year">Before<small>float model</small></span><div class="sc-bar" aria-hidden="true"><span class="sc-seg s-debug" style="--v:100"><b>10.8 ms</b></span></div></div>
+    <div class="sc-row"><span class="sc-year">After<small>W8A16 on NPU</small></span><div class="sc-bar" aria-hidden="true"><span class="sc-seg s-write" style="--v:19"><b>2.06 ms</b></span></div></div>
+  <div class="sc-group">Model size</div>
+    <div class="sc-row"><span class="sc-year">Float32<small>original</small></span><div class="sc-bar" aria-hidden="true"><span class="sc-seg s-other" style="--v:100"><b>166 MB</b></span></div></div>
+    <div class="sc-row"><span class="sc-year">W8A16<small>compiled</small></span><div class="sc-bar" aria-hidden="true"><span class="sc-seg s-write" style="--v:25"><b>42 MB</b></span></div></div>
+  <table class="sr-only"><caption>Before and after compiling for the NPU</caption><tr><th>Measure</th><th>Before</th><th>After</th></tr><tr><td>Embedding one face, in app</td><td>10.8 ms</td><td>2.06 ms</td></tr><tr><td>Model size</td><td>166 MB</td><td>42 MB</td></tr></table>
+  <figcaption>In-app timings on our Snapdragon X Elite laptop. “Before” is CavaFace, the float embedder we started with. On Qualcomm AI Hub’s profiler, the compiled model runs in 1.71 ms.</figcaption>
+</figure>
+
+<h2>The scorecard</h2>
+<ul>
+  <li><strong>Did static shapes keep everything on the NPU?</strong> Yes. 188 of 188 layers, zero CPU fallback.</li>
+  <li><strong>Did W8A16 keep the faces intact?</strong> Yes. Cosine 0.9985 against the float model, at a quarter of the size.</li>
+  <li><strong>Did compiling ahead of time pay off?</strong> Yes. The model loads in 352 ms, and one face takes 2.06 ms in our app, down from 10.8 ms.</li>
+  <li><strong>Could a general model do the job?</strong> No. DINOv3 could not separate people. Now we know for sure.</li>
+</ul>
+
+<h2>The twist</h2>
+<p>With the embedder fast, we timed the whole pipeline again. It had a surprise for us.</p>
+
+<figure class="sketch-chart sc-wide" aria-labelledby="sc-twist-title">
+  <div class="sc-title" id="sc-twist-title">Where the time went next</div>
+  <p class="sc-sub">One face in frame, mean latency per stage</p>
+    <div class="sc-row"><span class="sc-year">Detector<small>YOLOv5-Face, float</small></span><div class="sc-bar" aria-hidden="true"><span class="sc-seg s-debug" style="--v:100"><b>83.5 ms</b></span></div></div>
+    <div class="sc-row"><span class="sc-year">Embedder<small>ours, 2.06 ms</small></span><div class="sc-bar" aria-hidden="true"><span class="sc-seg s-write" style="--v:2.5"><b>2.06 ms</b></span></div></div>
+  <table class="sr-only"><caption>Latency per pipeline stage</caption><tr><th>Stage</th><th>Latency</th></tr><tr><td>Face detector</td><td>83.5 ms</td></tr><tr><td>Face embedder</td><td>2.06 ms</td></tr></table>
+  <figcaption>The embedder is now so fast it barely shows up. The detector is about 97% of the time.</figcaption>
+</figure>
+
+<p>The face detector, still a generic float model, took <strong>83.5 ms</strong>. We had made one part so fast that the other part became the whole story.</p>
+<p>That is the next step: put the detector through the same pipeline. Qualcomm publishes about 5 ms for an optimized version on this chip, so there is a lot of room left.</p>
+<p>I like this ending more than a perfect one. The measurement told us exactly where to look next.</p>
+
+<h2>Thank you</h2>
+<p>To my teammates, to lablab.ai for running the hackathon, and to Qualcomm for the hardware, AI Hub and a very patient NPU.</p>
+<p>Two days is not much time. It is enough if you write the hypothesis down first. The code is on <a href="https://github.com/Soorya2201/qualcomm-insightface-npu" target="_blank" rel="noopener">GitHub</a>.</p>
+
+<aside class="ask-me">
+  <span class="ask-label">Ask me</span>
+  <p class="ask-q">How does a grid of tiny calculators beat a CPU at AI?</p>
+  <p class="ask-more">Or why we made our app refuse to run without the NPU. <a href="mailto:soorya220104@gmail.com">Email me</a> or find me on <a href="http://www.linkedin.com/in/soorya-venkat" target="_blank" rel="noopener">LinkedIn</a>.</p>
+</aside>
+      </div>
+
+      <p class="post-end" aria-hidden="true">■</p>
+
+      <nav class="post-nav" id="post-nav" aria-label="More posts"></nav>
+    </article>
+
+    <section class="more-wrap" aria-label="More articles">
+      <h2 class="grid-head">More articles</h2>
+      <div class="post-grid" id="more-posts"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer"><span class="footer-quote">"AI is powerful—but weird."</span> © 2026 Soorya Narayanan</footer>
+
+  <script src="../js/theme.js"></script>
+  <script src="../js/posts.js?v=20261211i"></script>
+  <script src="../js/blog.js?v=20261211i"></script>
+</body>
+</html>
