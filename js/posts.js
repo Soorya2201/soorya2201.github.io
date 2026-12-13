@@ -34,7 +34,7 @@ window.POSTS = [
   },
   {
     "slug": "ml-research-hpc-distributed-training",
-    "title": "Building PMnet: what training a model on a GPU cluster looks like",
+    "title": "Building PMNet: what training a model on a GPU cluster looks like",
     "dek": "Inside a Verizon-sponsored research project at USC, and a plain-English guide to how distributed training works.",
     "category": "research",
     "date": "2026-12-03",

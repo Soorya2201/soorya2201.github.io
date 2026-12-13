@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Building PMnet: what training a model on a GPU cluster looks like — Soorya Narayanan</title>
+  <title>Building PMNet: what training a model on a GPU cluster looks like — Soorya Narayanan</title>
   <meta name="description" content="Inside a Verizon-sponsored research project at USC, and a plain-English guide to how distributed training works." />
   <meta name="robots" content="noindex" />
   <link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="../assets/favicon-180.png" />
   <link rel="stylesheet" href="../css/style.css" />
-  <link rel="stylesheet" href="../css/blog.css?v=20261213a" />
+  <link rel="stylesheet" href="../css/blog.css?v=20261213b" />
 </head>
 <body class="blog" data-root="../">
   <header class="site-header">
@@ -30,7 +30,7 @@
 
       <header class="post-header">
         <div class="kicker">Research</div>
-        <h1>Building PMnet: what training a model on a GPU cluster looks like</h1>
+        <h1>Building PMNet: what training a model on a GPU cluster looks like</h1>
         <p class="dek">Inside a Verizon-sponsored research project at USC, and a plain-English guide to how distributed training works.</p>
         <div class="byline"><span>By <strong>Soorya Narayanan</strong></span><span>Dec 3, 2026</span><span>10 min read</span></div>
       </header>
@@ -38,9 +38,16 @@
       <div id="post-cover"></div>
 
       <div class="post-body">
-<!-- AUDIT: PMNet facts from your CV/resume (98% fidelity, 19,000+ samples, MAE -57%, MFU 30%→37%, 2×A40/A100, SLURM, torchrun, FP16). Confirm what you can say publicly about the Verizon project and whether to name PMNet. -->
-<p>Since January I’ve been a Graduate ML Researcher in USC’s WiDES Lab, on a project sponsored by Verizon. The question sounds simple: if you place a cell transmitter at a given spot in a city, how strong will its signal be everywhere else? Engineers answer it with ray-tracing simulations that model how radio waves bounce off buildings. They’re accurate, and they’re slow. A city-scale study can take months.</p>
-<p>Our job was to productionize PMNet, a 3D autoencoder that learns to predict those signal-loss maps directly from city geometry. Done right, a model answers in seconds what a simulator answers in days.</p>
+<!-- AUDIT: PMNet facts from your CV/resume (98% fidelity, 19,000+ samples, MAE -57%, MFU 30%→37%, 2×A40/A100, SLURM, torchrun, FP16). Confirm what you can say publicly about the Verizon project and whether to name PMNet. The "two research papers on the way" line is from your message; check what you can share about them. -->
+<p>PMNet is a deep learning model that predicts how a cell signal spreads across a city. You give it a map of the buildings and the spot where a transmitter sits. It gives back a pathloss map: how much signal is lost on the way to every point around it.</p>
+<p>Today, engineers answer that question with ray-tracing simulators, which follow radio waves as they bounce off buildings. They are accurate, and they are slow. A city-scale study can take months.</p>
+<p>PMNet answers the same question in seconds, at <strong>98% fidelity</strong>.</p>
+
+<h2>Why it matters</h2>
+<p>Every new cell site starts with one question: where do you put the transmitter so the signal reaches the people who need it?</p>
+<p>When each answer takes days, you can only check a handful of options. When it takes seconds, you can check thousands, plan whole cities faster, and try layouts nobody had time to simulate before. As networks add more and smaller cells, that speed matters even more.</p>
+<p>Since January I’ve been a Graduate ML Researcher in USC’s WiDES Lab, working on PMNet in a project sponsored by Verizon. My job was to take it from a research model to a production one.</p>
+<p><strong>Two research papers on this work are on the way.</strong> This post is the engineering story behind them.</p>
 
 <h2>The research part</h2>
 <p>Most of the work happens before training. I built the ETL pipeline that fuses ray-tracing outputs (Wireless InSite and NVIDIA Sionna) with 3D urban geometry and turns them into ML-ready datasets: more than 19,000 geospatial samples. Then came training, evaluation, and a lot of profiling.</p>
@@ -86,7 +93,7 @@ torchrun --nproc_per_node=2 train.py --precision fp16</code></pre>
   <footer class="site-footer"><span class="footer-quote">"AI is powerful—but weird."</span> © 2026 Soorya Narayanan</footer>
 
   <script src="../js/theme.js"></script>
-  <script src="../js/posts.js?v=20261213a"></script>
-  <script src="../js/blog.js?v=20261213a"></script>
+  <script src="../js/posts.js?v=20261213b"></script>
+  <script src="../js/blog.js?v=20261213b"></script>
 </body>
 </html>
