@@ -34,6 +34,8 @@ window.POSTS = [
   },
   {
     "slug": "ml-research-hpc-distributed-training",
+    "cover": "assets/blog/pmnet-cover.jpg",
+    "coverAlt": "PMNet architecture: a city map with a transmitter goes through an encoder, a latent bottleneck and a decoder with skip connections, and comes out as a predicted signal pathloss map. Tagline: From a city map to a signal map, in seconds.",
     "title": "Building PMNet: what training a model on a GPU cluster looks like",
     "dek": "Inside a Verizon-sponsored research project at USC, and a plain-English guide to how distributed training works.",
     "category": "research",
